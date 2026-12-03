@@ -42,8 +42,10 @@ function alsEntwurf(v: Veranstaltung): Entwurf {
 }
 
 export default function Veranstaltungen() {
-  const [geprueft, setGeprueft] = useState(false);
-  const [rolle, setRolle] = useState<string | undefined>();
+  // Zugang: Erst wenn der SERVER die Admin-Anmeldung bestätigt hat, wird die
+  // Verwaltung angezeigt. Vorher (und ohne Login) erscheint nichts davon –
+  // auch nicht kurz beim Laden der Seite.
+  const [zugang, setZugang] = useState<'pruefen' | 'ja' | 'nein'>('pruefen');
   const [abgemeldet, setAbgemeldet] = useState(false);
 
   const [liste, setListe] = useState<ListenEintrag[]>([]);
@@ -57,7 +59,7 @@ export default function Veranstaltungen() {
 
   const [offenId, setOffenId] = useState<string | null>(null);
 
-  const abmelden = useCallback(() => setAbgemeldet(true), []);
+  const abmelden = useCallback(() => { setAbgemeldet(true); setZugang('nein'); }, []);
 
   const laden = useCallback(async () => {
     try {
@@ -65,18 +67,21 @@ export default function Veranstaltungen() {
       setListe(d.veranstaltungen as ListenEintrag[]);
       setSite(String(d.site || window.location.origin));
       setFehler('');
-    } catch (e) { setFehler((e as Error).message); }
+      setZugang('ja');
+    } catch (e) {
+      const meldung = (e as Error).message;
+      // Kein Admin oder nicht eingeloggt: Verwaltung bleibt verborgen.
+      if (/einloggen|Nur Kleana|Kein Zugang/.test(meldung)) { setZugang('nein'); return; }
+      setFehler(meldung);
+    }
   }, [abmelden]);
 
   useEffect(() => {
     const s = ladeSitzung();
-    setRolle(s?.role);
-    setGeprueft(true);
-    if (s?.role === 'admin') {
-      laden();
-      const id = new URLSearchParams(window.location.search).get('id');
-      if (id) setOffenId(id);
-    }
+    if (!s?.token) { setZugang('nein'); return; }
+    laden();
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (id) setOffenId(id);
   }, [laden]);
 
   function oeffne(id: string | null) {
@@ -121,11 +126,17 @@ export default function Veranstaltungen() {
   }
 
   async function loeschen(v: ListenEintrag) {
+    // Den ganzen Abend zu löschen ist endgültig – deshalb muss das Wort
+    // „löschen" eingetippt werden (ein Klick allein reicht nicht).
     const anzahl = v.angemeldet + v.warteliste;
-    const frage = anzahl
-      ? `„${v.titel}" mit allen Anmeldungen endgültig löschen? Das lässt sich nicht rückgängig machen.`
-      : `„${v.titel}" löschen?`;
-    if (!window.confirm(frage)) return;
+    const eingabe = window.prompt(
+      `Achtung: Damit wird der GANZE Abend „${v.titel}" gelöscht`
+      + (anzahl ? `, mit allen ${anzahl} Anmeldungen` : '')
+      + `. Das lässt sich nicht rückgängig machen.\n\n`
+      + `(Eine einzelne Anmeldung löschst du unter „Teilnehmer" mit dem ✕.)\n\n`
+      + `Zum Bestätigen bitte das Wort löschen eintippen:`,
+    );
+    if ((eingabe || '').trim().toLowerCase() !== 'löschen') return;
     try {
       await rufeApi(API, 'loeschen', { id: v.id, mitAnmeldungen: true }, abmelden);
       setMeldung('Gelöscht.');
@@ -139,7 +150,16 @@ export default function Veranstaltungen() {
     catch { window.prompt('Link zum Kopieren:', url); }
   }
 
-  if (geprueft && (rolle !== 'admin' || abgemeldet)) {
+  if (zugang === 'pruefen') {
+    return (
+      <main style={huelle}><div style={rahmen}>
+        <p style={{ color: F.soft }}>{fehler ? '' : 'Anmeldung wird geprüft …'}</p>
+        {fehler && <div style={{ ...box, background: '#fde8e8', color: F.warn }}>{fehler}</div>}
+        {fehler && <button style={knopf} onClick={() => { setFehler(''); laden(); }}>Noch einmal versuchen</button>}
+      </div></main>
+    );
+  }
+  if (zugang === 'nein') {
     return (
       <main style={huelle}><div style={rahmen}>
         <div style={karte}><h1 style={h1}>Info-Abende</h1><Anmeldehinweis abgelaufen={abgemeldet} /></div>
@@ -226,7 +246,7 @@ export default function Veranstaltungen() {
               <a style={{ ...knopfHell, textDecoration: 'none' }} href={`/abend/${v.slug}`} target="_blank" rel="noopener">Seite ansehen</a>
               <button style={knopfHell} onClick={() => bearbeite(v)}>Bearbeiten</button>
               <button style={knopfHell} onClick={() => kopiere(v)}>Kopieren für nächsten Abend</button>
-              <button style={{ ...knopfHell, color: F.warn }} onClick={() => loeschen(v)}>Löschen</button>
+              <button style={{ ...knopfHell, color: F.warn }} onClick={() => loeschen(v)}>Ganzen Abend löschen</button>
             </div>
           </div>
         ))}

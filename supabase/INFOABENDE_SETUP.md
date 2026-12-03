@@ -8,5 +8,8 @@
 3. **Link zum Teilen:** `https://lernflix.lernemitanna.de/abend/<link-name>`,
    z. B. `/abend/uebertritt-mathe-2027-01`. Entwürfe sieht nur Kleana (eingeloggt).
 
+4. **Sicherheit (Teil 2):** zusätzlich `supabase/infoabende_v2_sicherheit.sql` einmal ausführen.
+   Sperrt den Direktzugriff von außen und legt den ersten Abend an, falls er fehlt.
+
 Keine neuen Umgebungsvariablen nötig: E-Mails laufen über das vorhandene Resend (`RESEND_API_KEY`),
 Push-Nachrichten über die vorhandenen Erinnerungen.

@@ -87,9 +87,12 @@ export async function POST(req: Request): Promise<Response> {
       const { data, error } = await service().from("veranstaltungen").select(SPALTEN_V).eq("slug", slug).maybeSingle();
       if (error) return bad("Die Veranstaltung konnte gerade nicht geladen werden. Bitte später noch einmal versuchen.", 500);
       const v = data as Veranstaltung | null;
-      // Entwürfe sieht nur Kleana (zum Testen) – für alle anderen „nicht gefunden".
-      const admin = v?.status === "entwurf" ? await istAdmin(token) : false;
+      // Ohne Admin-Login ist NUR ein veröffentlichter Abend sichtbar.
+      // Entwürfe sieht nur Kleana (zum Testen); bei beendeten Abenden erfahren
+      // Fremde nur, dass der Abend vorbei ist – keine Details, keine Anmeldung.
+      const admin = v && v.status !== "veroeffentlicht" ? await istAdmin(token) : false;
       if (!v || (v.status === "entwurf" && !admin)) return bad("Diese Veranstaltung gibt es nicht (oder sie ist noch nicht freigeschaltet).", 404);
+      if (v.status === "beendet" && !admin) return bad("Dieser Abend hat schon stattgefunden.", 410);
 
       if (action === "oeffentlich") {
         return ok({ veranstaltung: oeffentlicheDaten(v, await belegtVon(v.id)), vorschau: v.status === "entwurf" });
@@ -147,6 +150,9 @@ export async function POST(req: Request): Promise<Response> {
     const prof = await getProfile(user.id);
     if (!prof || profilEntfernt(prof) || prof.role !== "admin") return bad("Nur Kleana darf das.", 403);
     const sb = service();
+
+    // Nur bestätigen, dass hier Kleana (Admin) eingeloggt ist – z. B. für /admin.
+    if (action === "pruefen") return ok({ admin: true });
 
     if (action === "liste") {
       const { data, error } = await sb.from("veranstaltungen").select(SPALTEN_V).order("datum", { ascending: false });
