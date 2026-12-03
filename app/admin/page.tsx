@@ -9,7 +9,7 @@
 // =============================================================================
 import { useEffect, useState } from 'react';
 import Anmeldehinweis from '@/components/Anmeldehinweis';
-import { ladeSitzung } from '@/components/sitzung';
+import { ladeSitzung, rufeApi } from '@/components/sitzung';
 
 const F = {
   ink: '#0F172A', soft: '#475569', line: '#E2E8F0',
@@ -29,12 +29,23 @@ const KACHELN: Kachel[] = [
 ];
 
 export default function AdminUebersicht() {
-  const [rolle, setRolle] = useState<string | undefined>(undefined);
-  const [geprueft, setGeprueft] = useState(false);
+  // Die Kacheln erscheinen erst, wenn der SERVER die Admin-Anmeldung
+  // bestätigt hat – nicht schon beim Laden der Seite oder nur, weil im
+  // Browser „admin" gespeichert ist.
+  const [zugang, setZugang] = useState<'pruefen' | 'ja' | 'nein'>('pruefen');
 
-  useEffect(() => { setRolle(ladeSitzung()?.role); setGeprueft(true); }, []);
+  useEffect(() => {
+    if (!ladeSitzung()?.token) { setZugang('nein'); return; }
+    rufeApi('/api/veranstaltungen', 'pruefen', {}, () => setZugang('nein'))
+      .then(() => setZugang('ja'))
+      .catch(() => setZugang('nein'));
+  }, []);
 
-  if (geprueft && rolle !== 'admin') {
+  if (zugang === 'pruefen') {
+    return <main style={huelle}><div style={{ maxWidth: 760, margin: '0 auto', padding: '0 20px' }}><p style={{ color: F.soft }}>Anmeldung wird geprüft …</p></div></main>;
+  }
+
+  if (zugang === 'nein') {
     return (
       <main style={huelle}>
         <div style={{ maxWidth: 760, margin: '0 auto', padding: '0 20px' }}>

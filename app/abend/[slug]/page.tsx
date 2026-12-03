@@ -95,7 +95,7 @@ export default function AbendAnmeldung() {
     return (
       <main style={huelle}><div style={rahmen}>
         <p style={marke}>Lerne mit Anna</p>
-        <h1 style={h1}>Diese Seite gibt es leider nicht</h1>
+        <h1 style={h1}>{/stattgefunden/.test(ladeFehler) ? 'Dieser Abend ist vorbei' : 'Diese Seite gibt es leider nicht'}</h1>
         <p style={text}>{ladeFehler || 'Vielleicht ist der Link nicht vollständig.'}</p>
         <p style={text}>Bei Fragen erreichen Sie mich per WhatsApp unter <a href={WA_LINK} style={link}>{WHATSAPP_ANNA}</a>.</p>
       </div></main>

@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { service } from "@/lib/kalender";
 import { datumLang, uhrzeitText } from "@/lib/veranstaltung-kern";
 
-// Titel und Vorschau-Text für geteilte Links (z. B. in WhatsApp). Entwürfe
-// verraten hier nichts – dort bleibt es beim allgemeinen Titel.
+// Titel und Vorschau-Text für geteilte Links (z. B. in WhatsApp). Nur für
+// veröffentlichte Abende – sonst bleibt es beim allgemeinen Titel.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const allgemein: Metadata = {
@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   try {
     const { data } = await service().from("veranstaltungen")
       .select("titel,untertitel,datum,beginn,ende,status").eq("slug", slug.toLowerCase()).maybeSingle();
-    if (!data || data.status === "entwurf") return allgemein;
+    // Titel und Datum nur für veröffentlichte Abende verraten.
+    if (!data || data.status !== "veroeffentlicht") return allgemein;
     const beschreibung = `${datumLang(data.datum)}, ${uhrzeitText(data)} · kostenlos${data.untertitel ? " · " + data.untertitel : ""}`;
     return {
       title: `${data.titel} – Lerne mit Anna`,

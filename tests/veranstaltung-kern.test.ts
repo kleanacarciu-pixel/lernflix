@@ -165,3 +165,35 @@ describe("Datenbank-Datei infoabende_v1.sql", () => {
     assert.match(sql, /12, 'entwurf'\)\s*on conflict \(slug\) do nothing/);
   });
 });
+
+describe("Zugriffsschutz der Schnittstelle /api/veranstaltungen", () => {
+  const route = readFileSync("app/api/veranstaltungen/route.ts", "utf8");
+  const sperre = route.indexOf('if (!prof || profilEntfernt(prof) || prof.role !== "admin") return bad("Nur Kleana darf das.", 403);');
+  const aktionen = [...route.matchAll(/action === "(\w+)"/g)].map((m) => ({ name: m[1], stelle: m.index ?? 0 }));
+
+  test("die Admin-Prüfung ist vorhanden", () => {
+    assert.ok(sperre > 0);
+    assert.ok(route.indexOf('if (!token) return bad("Bitte einloggen.", 401);') < sperre);
+  });
+  test("ohne Login gibt es nur „oeffentlich“ und „anmelden“", () => {
+    const offen = [...new Set(aktionen.filter((a) => a.stelle < sperre).map((a) => a.name))].sort();
+    assert.deepEqual(offen, ["anmelden", "oeffentlich"]);
+  });
+  test("Entwürfe und beendete Abende sind ohne Login nicht sichtbar", () => {
+    assert.match(route, /v\.status === "entwurf" && !admin\)\) return bad\(/);
+    assert.match(route, /v\.status === "beendet" && !admin\) return bad\(/);
+  });
+});
+
+describe("Datenbank-Datei infoabende_v2_sicherheit.sql", () => {
+  const sql = readFileSync("supabase/infoabende_v2_sicherheit.sql", "utf8");
+  for (const t of ["veranstaltungen", "veranstaltung_anmeldungen"]) {
+    test(`${t}: kein Direktzugriff für anon/authenticated`, () => {
+      assert.match(sql, new RegExp(`revoke all on table public\\.${t}\\s+from anon, authenticated`));
+    });
+  }
+  test("legt den ersten Abend an, ohne etwas zu überschreiben", () => {
+    assert.match(sql, /on conflict \(slug\) do nothing/);
+    assert.doesNotMatch(sql, /drop |delete |truncate /i);
+  });
+});
