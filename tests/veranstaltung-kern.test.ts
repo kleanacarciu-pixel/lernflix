@@ -132,6 +132,7 @@ describe("Veranstaltung", () => {
     assert.equal(freiText(5), "noch 5 Plätze frei");
     assert.equal(freiText(1), "noch 1 Platz frei");
     assert.match(freiText(0), /Warteliste/);
+    assert.doesNotMatch(freiText(0), /–/);
     assert.equal(slugAus("Größe & Maß"), "groesse-mass");
     assert.ok(istVorbei({ datum: "2027-01-21" }, "2027-01-22"));
     assert.ok(!istVorbei({ datum: "2027-01-21" }, "2027-01-21"));

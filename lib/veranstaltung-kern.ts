@@ -191,9 +191,9 @@ export function uhrzeitText(v: Pick<Veranstaltung, "beginn" | "ende">): string {
   return v.ende ? `${zeit(v.beginn)} bis ${zeit(v.ende)} Uhr` : `${zeit(v.beginn)} Uhr`;
 }
 
-/** „noch 5 Plätze frei" / „noch 1 Platz frei" / „ausgebucht – Warteliste" */
+/** „noch 5 Plätze frei" / „noch 1 Platz frei" / „ausgebucht, nur Warteliste" */
 export function freiText(frei: number): string {
-  if (frei <= 0) return "ausgebucht – Anmeldung auf die Warteliste";
+  if (frei <= 0) return "ausgebucht, nur noch Warteliste";
   return frei === 1 ? "noch 1 Platz frei" : `noch ${frei} Plätze frei`;
 }
 

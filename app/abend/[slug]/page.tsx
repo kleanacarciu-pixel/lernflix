@@ -10,12 +10,11 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { ladeSitzung } from '@/components/sitzung';
-import { QUELLEN, WHATSAPP_ANNA, datumLang, freiText, handyInternational } from '@/lib/veranstaltung-kern';
+import { QUELLEN, WHATSAPP_ANNA, datumLang, handyInternational } from '@/lib/veranstaltung-kern';
 
 const F = {
-  ink: '#0F172A', soft: '#475569', muted: '#94A3B8', line: '#E2E8F0',
-  teal: '#2BB3C0', tealDunkel: '#1E8E99', bg: '#fffdf8', weiss: '#fff',
-  warn: '#a12a2a', gut: '#127a5c', gelb: '#fff3d6',
+  ink: '#1f2933', soft: '#4a5260', muted: '#8a919c', line: '#e6e1d8',
+  bg: '#fffdf8', weiss: '#fff', warn: '#a12a2a',
 };
 
 type Abend = {
@@ -90,117 +89,108 @@ export default function AbendAnmeldung() {
   }
 
   if (laden) {
-    return <main style={huelle}><div style={rahmen}><p style={{ color: F.soft }}>Einen Moment …</p></div></main>;
+    return <main style={huelle}><div style={rahmen}><p style={{ color: F.soft }}>Einen Moment bitte …</p></div></main>;
   }
   if (ladeFehler || !abend) {
     return (
       <main style={huelle}><div style={rahmen}>
-        <div style={karte}>
-          <h1 style={{ ...h1, fontSize: 22 }}>Veranstaltung nicht gefunden</h1>
-          <p style={{ color: F.soft }}>{ladeFehler || 'Diese Seite gibt es nicht.'}</p>
-          <p style={{ color: F.soft }}>Fragen? Schreiben Sie mir per WhatsApp: <a href={WA_LINK} style={link}>{WHATSAPP_ANNA}</a></p>
-        </div>
+        <p style={marke}>Lerne mit Anna</p>
+        <h1 style={h1}>Diese Seite gibt es leider nicht</h1>
+        <p style={text}>{ladeFehler || 'Vielleicht ist der Link nicht vollständig.'}</p>
+        <p style={text}>Bei Fragen erreichen Sie mich per WhatsApp unter <a href={WA_LINK} style={link}>{WHATSAPP_ANNA}</a>.</p>
       </div></main>
     );
   }
 
   const geschlossen = abend.status === 'beendet' || abend.vorbei;
+  const zeitText = `${abend.beginn}${abend.ende ? ` bis ${abend.ende}` : ''} Uhr`;
 
   return (
     <main style={huelle}>
       <div style={rahmen}>
         {vorschau && (
-          <div style={{ ...hinweis, background: F.gelb }}>
-            <b>Vorschau (Entwurf):</b> Nur du siehst diese Seite, weil du eingeloggt bist. Eltern sehen sie erst nach dem Veröffentlichen.
-          </div>
+          <p style={{ ...text, fontSize: 14, background: '#fbf3df', padding: '10px 12px', borderRadius: 6, margin: '0 0 24px' }}>
+            Vorschau: Nur du siehst diese Seite, weil du eingeloggt bist. Eltern sehen sie erst, wenn du sie veröffentlichst.
+          </p>
         )}
 
-        <div style={{ color: F.tealDunkel, fontWeight: 700, fontSize: 14, letterSpacing: '.04em', textTransform: 'uppercase' }}>
-          Lerne mit Anna · Info-Abend
-        </div>
+        <p style={marke}>Lerne mit Anna · Info-Abend für Eltern</p>
         <h1 style={h1}>{abend.titel}</h1>
-        {abend.untertitel && <p style={{ color: F.soft, fontSize: 17, margin: '0 0 16px' }}>{abend.untertitel}</p>}
+        {abend.untertitel && <p style={{ ...text, fontSize: 17, margin: '0 0 28px' }}>{abend.untertitel}</p>}
 
-        <div style={karte}>
-          <Zeile icon="📅" text={datumLang(abend.datum)} />
-          <Zeile icon="🕖" text={`${abend.beginn}${abend.ende ? ` bis ${abend.ende}` : ''} Uhr${abend.einlass ? ` · Einlass ab ${abend.einlass} Uhr` : ''}`} />
-          <Zeile icon="📍" text={abend.ort} />
-          <Zeile icon="💶" text="kostenlos" fett />
-          {!geschlossen && !ergebnis && (
-            <div style={{
-              marginTop: 12, padding: '10px 12px', borderRadius: 10, fontWeight: 700,
-              background: abend.frei > 0 ? '#e6f6f1' : F.gelb, color: abend.frei > 0 ? F.gut : '#8a5a00',
-            }}>
-              {freiText(abend.frei)}
-            </div>
-          )}
-        </div>
+        <dl style={{ margin: '0 0 8px', borderTop: `1px solid ${F.line}` }}>
+          <Angabe was="Wann" wert={<>{datumLang(abend.datum)}<br />{zeitText}</>} />
+          {abend.einlass && <Angabe was="Einlass" wert={`ab ${abend.einlass} Uhr`} />}
+          <Angabe was="Wo" wert={abend.ort} />
+          <Angabe was="Kosten" wert="Der Abend ist kostenlos." />
+        </dl>
 
         {ergebnis ? (
           <Bestaetigung abend={abend} ergebnis={ergebnis} />
         ) : geschlossen ? (
-          <div style={karte}>
-            <p style={{ margin: 0 }}>Dieser Abend ist leider schon vorbei. Fragen? Schreiben Sie mir per WhatsApp: <a href={WA_LINK} style={link}>{WHATSAPP_ANNA}</a></p>
-          </div>
+          <p style={{ ...text, marginTop: 28 }}>
+            Dieser Abend hat schon stattgefunden. Bei Fragen erreichen Sie mich per WhatsApp unter <a href={WA_LINK} style={link}>{WHATSAPP_ANNA}</a>.
+          </p>
         ) : (
-          <form onSubmit={absenden} style={karte} noValidate>
-            <h2 style={{ fontSize: 20, margin: '0 0 4px' }}>{abend.frei > 0 ? 'Jetzt Platz sichern' : 'Auf die Warteliste'}</h2>
-            {abend.frei <= 0 && (
-              <p style={{ color: F.soft, margin: '0 0 8px' }}>
-                Alle Plätze sind vergeben. Wenn Sie sich jetzt anmelden, kommen Sie auf die Warteliste. Ich melde mich, sobald ein Platz frei wird.
-              </p>
-            )}
+          <form onSubmit={absenden} noValidate style={{ marginTop: 36 }}>
+            <h2 style={h2}>{abend.frei > 0 ? 'Anmeldung' : 'Anmeldung zur Warteliste'}</h2>
+            <p style={{ ...text, margin: '0 0 8px' }}>
+              {abend.frei > 0
+                ? <>Die Plätze sind begrenzt. Im Moment {abend.frei === 1 ? 'ist noch ein Platz' : `sind noch ${abend.frei} Plätze`} frei.</>
+                : <>Alle Plätze sind vergeben. Wenn Sie sich trotzdem anmelden, setze ich Sie auf die Warteliste und melde mich, sobald etwas frei wird.</>}
+            </p>
 
-            <Feld label="Ihr Name *">
+            <Feld label="Ihr Name">
               <input style={eingabe} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required maxLength={100} />
             </Feld>
-            <Feld label="Klasse Ihres Kindes *">
+            <Feld label="In welche Klasse geht Ihr Kind?">
               <select style={eingabe} value={klasse} onChange={(e) => setKlasse(e.target.value)} required>
                 <option value="">Bitte wählen</option>
                 {Array.from({ length: 13 }, (_, i) => i + 1).map((k) => <option key={k} value={k}>{k}. Klasse</option>)}
               </select>
             </Feld>
-            <Feld label="Schule Ihres Kindes *">
-              <input style={eingabe} value={schule} onChange={(e) => setSchule(e.target.value)} required maxLength={120} placeholder="z. B. Grundschule an der …" />
+            <Feld label="Welche Schule?">
+              <input style={eingabe} value={schule} onChange={(e) => setSchule(e.target.value)} required maxLength={120} />
             </Feld>
-            <Feld label="Handynummer *">
-              <input style={eingabe} value={handy} onChange={(e) => setHandy(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} placeholder="z. B. 0176 12345678" />
+            <Feld label="Ihre Handynummer">
+              <input style={eingabe} value={handy} onChange={(e) => setHandy(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} />
             </Feld>
-            <Feld label="E-Mail (freiwillig – für eine Bestätigung per E-Mail)">
+            <Feld label="E-Mail" hinweis="freiwillig, falls Sie eine Bestätigung per E-Mail möchten">
               <input style={eingabe} value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={160} />
             </Feld>
-            <Feld label="Woher haben Sie vom Abend erfahren? (freiwillig)">
+            <Feld label="Wie haben Sie von dem Abend erfahren?" hinweis="freiwillig">
               <select style={eingabe} value={quelle} onChange={(e) => setQuelle(e.target.value)}>
                 <option value="">Bitte wählen</option>
                 {QUELLEN.map((q) => <option key={q} value={q}>{q}</option>)}
               </select>
             </Feld>
 
-            {/* Für Menschen unsichtbar – nur Bots füllen das aus */}
+            {/* Für Menschen unsichtbar, nur Bots füllen das aus */}
             <div aria-hidden="true" style={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }}>
               <label>Website <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
             </div>
 
-            <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', margin: '18px 0 4px', cursor: 'pointer', lineHeight: 1.5 }}>
+            <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', margin: '24px 0 0', cursor: 'pointer' }}>
               <input type="checkbox" checked={einwilligung} onChange={(e) => setEinwilligung(e.target.checked)}
-                style={{ width: 24, height: 24, flex: '0 0 auto', marginTop: 1, accentColor: F.teal }} />
-              <span style={{ fontSize: 15 }}>
-                Ich bin einverstanden, dass meine Angaben zur Organisation des Info-Abends gespeichert und verwendet werden.
-                Mehr dazu in der <a href="/datenschutz" target="_blank" rel="noopener" style={link}>Datenschutzerklärung</a>. *
+                style={{ width: 22, height: 22, flex: '0 0 auto', marginTop: 2, accentColor: F.ink }} />
+              <span style={{ ...text, fontSize: 15 }}>
+                Ich bin einverstanden, dass meine Angaben für die Organisation des Info-Abends gespeichert werden.
+                Näheres steht in der <a href="/datenschutz" target="_blank" rel="noopener" style={link}>Datenschutzerklärung</a>.
               </span>
             </label>
 
-            {fehler && <div role="alert" style={{ ...hinweis, background: '#fde8e8', color: F.warn, marginTop: 14 }}>{fehler}</div>}
+            {fehler && <p role="alert" style={{ ...text, color: F.warn, margin: '16px 0 0' }}>{fehler}</p>}
 
             <button type="submit" disabled={sendet} style={{ ...knopf, opacity: sendet ? 0.6 : 1 }}>
-              {sendet ? 'Wird gesendet …' : abend.frei > 0 ? 'Kostenlos anmelden' : 'Auf die Warteliste setzen'}
+              {sendet ? 'Wird gesendet …' : abend.frei > 0 ? 'Anmelden' : 'Auf die Warteliste'}
             </button>
-            <p style={{ color: F.muted, fontSize: 13, margin: '10px 0 0' }}>* Pflichtfeld</p>
           </form>
         )}
 
-        <p style={{ color: F.muted, fontSize: 13, textAlign: 'center', marginTop: 24 }}>
-          <a href="/impressum" style={{ color: F.muted }}>Impressum</a> · <a href="/datenschutz" style={{ color: F.muted }}>Datenschutz</a>
+        <p style={{ color: F.muted, fontSize: 13, marginTop: 48 }}>
+          <a href="/impressum" style={{ color: F.muted }}>Impressum</a>
+          <span style={{ margin: '0 8px' }}>·</span>
+          <a href="/datenschutz" style={{ color: F.muted }}>Datenschutz</a>
         </p>
       </div>
     </main>
@@ -210,53 +200,52 @@ export default function AbendAnmeldung() {
 function Bestaetigung({ abend, ergebnis }: { abend: Abend; ergebnis: Ergebnis }) {
   const warte = ergebnis.status === 'warteliste';
   return (
-    <div style={{ ...karte, borderColor: warte ? '#f0d58a' : '#9ad9c6', background: warte ? '#fffaf0' : '#f2fbf8' }}>
-      <div style={{ fontSize: 40, lineHeight: 1 }}>{warte ? '⏳' : '✅'}</div>
-      <h2 style={{ fontSize: 22, margin: '10px 0 8px' }}>
-        {ergebnis.schonAngemeldet
-          ? 'Sie sind bereits angemeldet'
-          : warte ? 'Sie stehen auf der Warteliste' : 'Vielen Dank – Ihr Platz ist reserviert!'}
+    <section style={{ marginTop: 36 }}>
+      <h2 style={h2}>
+        {ergebnis.schonAngemeldet ? 'Sie sind schon angemeldet' : warte ? 'Sie stehen auf der Warteliste' : 'Danke, Sie sind angemeldet'}
       </h2>
       {warte ? (
-        <p style={{ margin: '0 0 12px', lineHeight: 1.6 }}>
-          Leider sind alle Plätze vergeben. Sie stehen auf der <b>Warteliste{ergebnis.wartelistenPlatz ? ` (Platz ${ergebnis.wartelistenPlatz})` : ''}</b>.
-          Sobald ein Platz frei wird, melde ich mich bei Ihnen.
+        <p style={text}>
+          Leider sind alle Plätze vergeben. Sie stehen auf Platz {ergebnis.wartelistenPlatz ?? '?'} der Warteliste.
+          Sobald jemand absagt, melde ich mich bei Ihnen.
         </p>
+      ) : ergebnis.schonAngemeldet ? (
+        <p style={text}>Mit dieser Handynummer haben Sie sich bereits angemeldet. Ihr Platz bleibt reserviert.</p>
       ) : (
-        <p style={{ margin: '0 0 12px', lineHeight: 1.6 }}>
-          {ergebnis.schonAngemeldet ? 'Mit dieser Handynummer haben Sie sich schon angemeldet – Ihr Platz bleibt reserviert.' : 'Ich freue mich auf Sie!'}
+        <p style={text}>
+          Ihr Platz ist reserviert. Ich freue mich, Sie am {datumLang(abend.datum).split(', ')[0]} um {abend.beginn} Uhr
+          kennenzulernen{abend.einlass ? `. Ab ${abend.einlass} Uhr können Sie gern schon da sein` : ''}.
         </p>
       )}
-      <div style={{ background: F.weiss, borderRadius: 12, padding: '12px 14px', border: `1px solid ${F.line}` }}>
-        <Zeile icon="📅" text={datumLang(abend.datum)} />
-        <Zeile icon="🕖" text={`${abend.beginn}${abend.ende ? ` bis ${abend.ende}` : ''} Uhr${abend.einlass ? ` · Einlass ab ${abend.einlass} Uhr` : ''}`} />
-        <Zeile icon="📍" text={abend.ort} />
-      </div>
-      <p style={{ margin: '14px 0 0', lineHeight: 1.6 }}>
-        Sie können doch nicht kommen? Bitte sagen Sie kurz per WhatsApp ab, damit jemand nachrücken kann:
+      <p style={text}>
+        Falls Ihnen etwas dazwischenkommt, sagen Sie bitte kurz per WhatsApp ab. Dann kann jemand von der Warteliste nachrücken.
       </p>
-      <a href={WA_LINK} style={{ ...knopf, display: 'block', textAlign: 'center', textDecoration: 'none', background: '#25D366' }}>
-        WhatsApp an Anna: {WHATSAPP_ANNA}
+      <a href={WA_LINK} style={{ ...knopf, display: 'inline-block', width: 'auto', textDecoration: 'none', background: F.weiss, color: F.ink, border: `1px solid ${F.ink}` }}>
+        WhatsApp an {WHATSAPP_ANNA}
       </a>
       {ergebnis.mailGesendet && (
-        <p style={{ color: F.soft, fontSize: 14, margin: '12px 0 0' }}>Eine Bestätigung ist auch per E-Mail unterwegs.</p>
+        <p style={{ ...text, fontSize: 14, color: F.muted, marginTop: 16 }}>Eine Bestätigung habe ich Ihnen auch per E-Mail geschickt.</p>
       )}
+      <p style={{ fontFamily: '"Caveat", cursive', fontWeight: 600, fontSize: 30, margin: '28px 0 0', color: F.ink }}>Anna</p>
+    </section>
+  );
+}
+
+function Angabe({ was, wert }: { was: string; wert: React.ReactNode }) {
+  return (
+    <div style={{ display: 'flex', gap: 16, padding: '12px 0', borderBottom: `1px solid ${F.line}` }}>
+      <dt style={{ width: 72, flex: '0 0 auto', color: F.muted, fontSize: 15 }}>{was}</dt>
+      <dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{wert}</dd>
     </div>
   );
 }
 
-function Zeile({ icon, text, fett }: { icon: string; text: string; fett?: boolean }) {
+function Feld({ label, hinweis, children }: { label: string; hinweis?: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', gap: 10, padding: '5px 0', fontSize: 16, lineHeight: 1.45, fontWeight: fett ? 700 : 400 }}>
-      <span aria-hidden="true">{icon}</span><span>{text}</span>
-    </div>
-  );
-}
-
-function Feld({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label style={{ display: 'block', marginTop: 14 }}>
-      <span style={{ display: 'block', fontWeight: 600, fontSize: 15, marginBottom: 6 }}>{label}</span>
+    <label style={{ display: 'block', marginTop: 20 }}>
+      <span style={{ display: 'block', fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
+        {label}{hinweis && <span style={{ fontWeight: 400, color: F.muted }}> ({hinweis})</span>}
+      </span>
       {children}
     </label>
   );
@@ -264,20 +253,22 @@ function Feld({ label, children }: { label: string; children: React.ReactNode })
 
 const huelle: React.CSSProperties = {
   minHeight: '100vh', background: F.bg, color: F.ink,
-  fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif', padding: '20px 0 40px',
+  fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif', padding: '36px 0 48px',
 };
-const rahmen: React.CSSProperties = { maxWidth: 560, margin: '0 auto', padding: '0 16px' };
-const h1: React.CSSProperties = { fontSize: 26, fontWeight: 800, lineHeight: 1.25, margin: '6px 0 8px' };
-const karte: React.CSSProperties = {
-  background: F.weiss, border: `1px solid ${F.line}`, borderRadius: 16, padding: '16px 18px', margin: '14px 0',
+const rahmen: React.CSSProperties = { maxWidth: 540, margin: '0 auto', padding: '0 22px' };
+const marke: React.CSSProperties = { color: F.soft, fontSize: 14, margin: '0 0 14px' };
+const h1: React.CSSProperties = {
+  fontFamily: '"Playfair Display", Georgia, serif', fontSize: 30, fontWeight: 700,
+  lineHeight: 1.2, margin: '0 0 12px', letterSpacing: '-0.01em',
 };
-const hinweis: React.CSSProperties = { borderRadius: 10, padding: '10px 12px', fontSize: 15, lineHeight: 1.5, margin: '0 0 12px' };
+const h2: React.CSSProperties = { fontFamily: '"Playfair Display", Georgia, serif', fontSize: 22, fontWeight: 700, margin: '0 0 12px' };
+const text: React.CSSProperties = { color: F.soft, fontSize: 16, lineHeight: 1.6, margin: '0 0 14px' };
 const eingabe: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '13px 12px', minHeight: 50,
-  border: `1px solid #cbd5e1`, borderRadius: 10, background: F.weiss, color: F.ink, fontFamily: 'inherit',
+  width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '12px 12px', minHeight: 48,
+  border: '1px solid #c9ced6', borderRadius: 6, background: F.weiss, color: F.ink, fontFamily: 'inherit',
 };
 const knopf: React.CSSProperties = {
-  width: '100%', marginTop: 18, padding: '16px 18px', fontSize: 17, fontWeight: 700, color: '#fff',
-  background: F.teal, border: 'none', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit',
+  width: '100%', marginTop: 24, padding: '14px 20px', fontSize: 16, fontWeight: 600, color: '#fff',
+  background: F.ink, border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', boxSizing: 'border-box',
 };
-const link: React.CSSProperties = { color: F.tealDunkel, fontWeight: 600 };
+const link: React.CSSProperties = { color: F.ink, textDecorationThickness: 1, textUnderlineOffset: 3 };
