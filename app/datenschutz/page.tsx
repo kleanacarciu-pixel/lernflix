@@ -31,8 +31,8 @@ export default function Datenschutz() {
         <h1 style={{ fontSize: '40px', fontWeight: 800, color: F.ink, margin: '0 0 12px', letterSpacing: '-0.03em', lineHeight: 1.05 }}>Datenschutzerklärung</h1>
         <p style={{ color: F.inkSoft, lineHeight: 1.75, margin: '0 0 32px', fontSize: '15px' }}>
           Der Schutz deiner Daten – und besonders der Daten unserer Schülerinnen und Schüler – ist uns wichtig.
-          Hier erklären wir verständlich und vollständig, was auf dieser Seite (Shop, Terminkalender, Info-Abende und
-          Klassenzimmer von „Lerne mit Anna“) mit personenbezogenen Daten passiert.
+          Hier erklären wir verständlich und vollständig, was auf dieser Seite (Shop, Terminkalender, Info-Abende,
+          Workshop-Gutscheine und Klassenzimmer von „Lerne mit Anna“) mit personenbezogenen Daten passiert.
         </p>
 
         <Section titel="1. Verantwortliche">
@@ -87,6 +87,23 @@ export default function Datenschutz() {
           Veranstaltung). Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen,
           z. B. per E-Mail an lernemitanna@outlook.com oder per WhatsApp an 0176 24700519. Wir löschen die
           Angaben, sobald sie nicht mehr benötigt werden, spätestens zwölf Monate nach der Veranstaltung.
+        </Section>
+
+        <Section titel="5b. Workshop-Gutscheine (2Count)">
+          Wer einen 2Count-Gutschein einlöst, meldet sein Kind über ein Online-Formular für einen Workshop-Termin
+          an. Dabei verarbeiten wir: Vorname, Nachname und Alter des Kindes, die gewählte Gruppe und den Termin,
+          Name, E-Mail-Adresse und Telefonnummer eines Elternteils sowie den Zeitpunkt der Einlösung. Zum Gutschein
+          selbst speichern wir den Namen der Person, die ihn gekauft hat, und das Bezahldatum. Wir nutzen die
+          Angaben nur, um den Workshop zu organisieren (Platzvergabe, Rückfragen und Absagen per Telefon oder
+          E-Mail). Nach jeder Einlösung bekommt Lerne mit Anna eine E-Mail mit diesen Angaben. Eine Weitergabe an
+          Dritte findet nicht statt. Gespeichert wird bei unserem Auftragsverarbeiter Supabase in der EU; E-Mails
+          werden über Resend versendet (siehe Abschnitt 9). Damit niemand Gutschein-Codes durchprobieren kann,
+          speichern wir zu jeder Prüfung eine nicht umkehrbare Prüfsumme der IP-Adresse für höchstens 24 Stunden.
+          Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Durchführung des Workshops), Art. 6 Abs. 1 lit. a DSGVO
+          (Einwilligung) und für den Schutz vor Missbrauch Art. 6 Abs. 1 lit. f DSGVO. Du kannst deine Einwilligung
+          jederzeit mit Wirkung für die Zukunft widerrufen, z. B. per E-Mail an lernemitanna@outlook.com oder
+          telefonisch unter 0176 24700519. Wir löschen die Angaben zu Kind und Eltern, sobald sie nicht mehr
+          benötigt werden, spätestens zwölf Monate nach dem Workshop.
         </Section>
 
         <Section titel="6. Klassenzimmer (Chat, Dateien, Berichte)">

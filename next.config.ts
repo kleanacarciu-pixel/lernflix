@@ -17,6 +17,18 @@ const nextConfig: NextConfig = {
   // pdfkit muss ungebündelt bleiben, damit __dirname stimmt.
   serverExternalPackages: ["pdfkit"],
 
+  // Gutschein-Seiten: nie in Suchmaschinen (Link enthält den persönlichen
+  // Code, und es werden Daten von Kindern erhoben). Zusätzlich zum
+  // robots-Meta-Tag der Seite, damit es auch für die API und die Verwaltung gilt.
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [
+      { source: "/gutschein/:path*", headers: [...noindex, { key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/gutscheine", headers: noindex },
+      { source: "/api/gutschein", headers: noindex },
+    ];
+  },
+
   // Zusätzlich sicherstellen, dass die Schriftdateien im Server-Paket landen.
   outputFileTracingIncludes: {
     "/api/vertrag": ["./node_modules/pdfkit/js/data/**/*"],
