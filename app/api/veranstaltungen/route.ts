@@ -60,19 +60,18 @@ function oeffentlicheDaten(v: Veranstaltung, belegt: number) {
 function bestaetigungsMail(v: Veranstaltung, name: string, status: string, platz: number | null): string {
   const warte = status === "warteliste";
   const text = warte
-    ? `<p>Vielen Dank für Ihr Interesse! Leider sind bereits alle Plätze belegt. Sie stehen auf der <b>Warteliste (Platz ${platz ?? "?"})</b>. Sobald ein Platz frei wird, melde ich mich bei Ihnen.</p>`
-    : `<p>Vielen Dank für Ihre Anmeldung! Ihr Platz ist reserviert. Ich freue mich auf Sie.</p>`;
-  return wrapMail(warte ? `Warteliste: ${html(v.titel)}` : `Anmeldung bestätigt ✓`,
+    ? `<p>vielen Dank für Ihr Interesse. Leider sind schon alle Plätze vergeben. Sie stehen auf Platz ${platz ?? "?"} der Warteliste. Sobald jemand absagt, melde ich mich bei Ihnen.</p>`
+    : `<p>vielen Dank für Ihre Anmeldung. Ihr Platz ist reserviert, ich freue mich auf Sie.</p>`;
+  return wrapMail(warte ? "Sie stehen auf der Warteliste" : "Ihre Anmeldung",
     `<p>Hallo ${html(name)},</p>${text}
-     <div style="background:#f4f6f7;border-radius:10px;padding:14px;margin:14px 0">
+     <p style="background:#f7f5f0;border-radius:6px;padding:14px;margin:14px 0">
        <b>${html(v.titel)}</b><br>
-       📅 ${datumLang(v.datum)}<br>
-       🕖 ${uhrzeitText(v)}${v.einlass ? ` (Einlass ab ${zeit(v.einlass)} Uhr)` : ""}<br>
-       📍 ${html(v.ort)}<br>
-       💶 kostenlos
-     </div>
-     <p>Falls Sie doch nicht kommen können, sagen Sie bitte kurz per WhatsApp ab: <b>${WHATSAPP_ANNA}</b> – dann kann jemand von der Warteliste nachrücken.</p>
-     <p>Herzliche Grüße<br>Anna</p>`, null);
+       ${datumLang(v.datum)}, ${uhrzeitText(v)}${v.einlass ? `<br>Einlass ab ${zeit(v.einlass)} Uhr` : ""}<br>
+       ${html(v.ort)}<br>
+       Der Abend ist kostenlos.
+     </p>
+     <p>Falls Ihnen etwas dazwischenkommt, sagen Sie bitte kurz per WhatsApp ab: <b>${WHATSAPP_ANNA}</b>. Dann kann jemand von der Warteliste nachrücken.</p>
+     <p>Viele Grüße<br>Anna</p>`, null);
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -119,7 +118,7 @@ export async function POST(req: Request): Promise<Response> {
         const kurz = `${d.name}, Klasse ${d.klasse}, ${d.schule}`;
         after(() => sendMail(ADMIN_EMAIL,
           `${warte ? "Warteliste" : "Neue Anmeldung"}: ${v.titel} (${datumLang(v.datum)})`,
-          wrapMail(warte ? "Neue Anmeldung – Warteliste" : "Neue Anmeldung zum Info-Abend",
+          wrapMail(warte ? "Neue Anmeldung (Warteliste)" : "Neue Anmeldung zum Info-Abend",
             `<p><b>${html(v.titel)}</b><br>${datumLang(v.datum)}, ${uhrzeitText(v)}</p>
              <p>Name: <b>${html(d.name)}</b><br>Klasse: ${d.klasse}<br>Schule: ${html(d.schule)}<br>
              Handy: ${html(d.handy)}<br>${d.email ? `E-Mail: ${html(d.email)}<br>` : ""}
