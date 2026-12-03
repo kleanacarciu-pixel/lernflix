@@ -21,6 +21,7 @@ type Kachel = { href: string; icon: string; titel: string; text: string };
 const KACHELN: Kachel[] = [
   { href: '/kalender', icon: '📅', titel: 'Kalender', text: 'Termine, Klassenzimmer, Schüler-Übersicht' },
   { href: '/veranstaltungen', icon: '🎤', titel: 'Info-Abende', text: 'Veranstaltungen für Eltern und Anmeldungen' },
+  { href: '/gutscheine', icon: '🎟️', titel: 'Gutscheine', text: '2Count-Gutscheine, Workshop-Termine und Einlösungen' },
   { href: '/finanzheft', icon: '💰', titel: 'Finanzheft', text: 'Privates Geld und Firmengeld getrennt' },
   { href: '/zahlungen', icon: '💶', titel: 'Zahlungen', text: 'Offene Raten und Mahnwesen' },
   { href: '/vertraege', icon: '📄', titel: 'Verträge', text: 'Verträge der Schüler verwalten' },

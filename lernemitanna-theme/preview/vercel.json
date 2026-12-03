@@ -37,6 +37,11 @@
     {
       "source": "/aktuelles",
       "destination": "/neuigkeiten"
+    },
+    {
+      "source": "/gutschein/:code",
+      "destination": "https://lernflix.lernemitanna.de/gutschein/:code",
+      "permanent": false
     }
   ]
 }
