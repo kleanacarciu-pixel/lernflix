@@ -256,13 +256,16 @@ export async function mailZustellenOderMelden(
   return r;
 }
 
-export function wrapMail(title: string, body: string): string {
+// knopf: ohne Angabe wie bisher „Zum Kalender"; null = gar kein Knopf
+// (z. B. Info-Abend-Mails an Eltern, die keinen Kalender-Zugang haben).
+export function wrapMail(title: string, body: string, knopf?: { href: string; text: string } | null): string {
+  const k = knopf === undefined ? { href: APP_URL, text: "Zum Kalender" } : knopf;
   return `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;color:#1a1a1a">
     <div style="background:linear-gradient(135deg,#2BB3C0,#3E7BB6);color:#fff;padding:22px 24px;border-radius:14px 14px 0 0">
       <div style="font-size:18px;font-weight:700">Lerne mit Anna</div></div>
     <div style="border:1px solid #eee;border-top:0;border-radius:0 0 14px 14px;padding:22px 24px">
       <h2 style="margin:0 0 12px;font-size:19px">${title}</h2>${body}
-      <p style="margin:20px 0 0"><a href="${APP_URL}" style="display:inline-block;background:#2BB3C0;color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600">Zum Kalender</a></p>
+      ${k ? `<p style="margin:20px 0 0"><a href="${k.href}" style="display:inline-block;background:#2BB3C0;color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600">${k.text}</a></p>` : ""}
     </div></div>`;
 }
 const ADDRESS_HTML = `<div style="background:#f4f6f7;border-radius:10px;padding:14px;margin:14px 0"><b>📍 Adresse (vor Ort):</b><br>Stefan-George-Ring 24<br>81929 München<br>bei <b>Lerne mit Anna</b> bitte klingeln.</div>`;

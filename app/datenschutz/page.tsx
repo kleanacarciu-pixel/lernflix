@@ -31,7 +31,7 @@ export default function Datenschutz() {
         <h1 style={{ fontSize: '40px', fontWeight: 800, color: F.ink, margin: '0 0 12px', letterSpacing: '-0.03em', lineHeight: 1.05 }}>Datenschutzerklärung</h1>
         <p style={{ color: F.inkSoft, lineHeight: 1.75, margin: '0 0 32px', fontSize: '15px' }}>
           Der Schutz deiner Daten – und besonders der Daten unserer Schülerinnen und Schüler – ist uns wichtig.
-          Hier erklären wir verständlich und vollständig, was auf dieser Seite (Shop, Terminkalender und
+          Hier erklären wir verständlich und vollständig, was auf dieser Seite (Shop, Terminkalender, Info-Abende und
           Klassenzimmer von „Lerne mit Anna“) mit personenbezogenen Daten passiert.
         </p>
 
@@ -72,6 +72,21 @@ export default function Datenschutz() {
           unserem Auftragsverarbeiter Supabase (Supabase Inc., USA) in einem Rechenzentrum in der EU (Irland);
           mit Supabase besteht ein Auftragsverarbeitungsvertrag. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
           (Durchführung des Unterrichtsvertrags).
+        </Section>
+
+        <Section titel="5a. Info-Abende für Eltern">
+          Für unsere kostenlosen Info-Abende können sich Eltern über ein Online-Formular anmelden. Dabei
+          verarbeiten wir: Name, Klasse und Schule des Kindes, Handynummer, freiwillig eine E-Mail-Adresse
+          (für eine Bestätigung) und freiwillig die Angabe, wie Sie vom Abend erfahren haben, außerdem den
+          Zeitpunkt Ihrer Einwilligung. Wir nutzen die Angaben nur, um den Abend zu organisieren (Platzvergabe,
+          Warteliste, Rückfragen und Absagen per Telefon oder WhatsApp, Bestätigung per E-Mail) und um intern
+          auszuwerten, wie Eltern auf die Abende aufmerksam werden. Eine Weitergabe an Dritte für Werbezwecke
+          findet nicht statt. Gespeichert wird – wie beim Terminkalender – bei unserem Auftragsverarbeiter
+          Supabase in der EU; E-Mails werden über Resend versendet (siehe Abschnitt 9). Rechtsgrundlage:
+          Art. 6 Abs. 1 lit. a DSGVO (Einwilligung) und Art. 6 Abs. 1 lit. b DSGVO (Anmeldung zur
+          Veranstaltung). Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen,
+          z. B. per E-Mail an lernemitanna@outlook.com oder per WhatsApp an 0176 24700519. Wir löschen die
+          Angaben, sobald sie nicht mehr benötigt werden, spätestens zwölf Monate nach der Veranstaltung.
         </Section>
 
         <Section titel="6. Klassenzimmer (Chat, Dateien, Berichte)">
@@ -140,7 +155,7 @@ export default function Datenschutz() {
           Schloss-Symbol im Browser).
         </Section>
 
-        <p style={{ color: F.inkSoft, fontSize: '13px', margin: '8px 0 0' }}>Stand: August 2026</p>
+        <p style={{ color: F.inkSoft, fontSize: '13px', margin: '8px 0 0' }}>Stand: Dezember 2026</p>
       </article>
     </main>
   );
