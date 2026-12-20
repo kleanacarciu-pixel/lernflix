@@ -56,8 +56,10 @@
     + '@media (max-width:760px){.wx-mini{width:44px}}'
     // Mütze auf dem Logo
     + '.logo{position:relative}'
-    + '.wx-muetze{position:absolute;top:-9px;right:-8px;width:23px;'
-    + 'transform:rotate(17deg);pointer-events:none;z-index:2;'
+    // width/height mit !important, weil die Seiten ".logo img{height:56px}"
+    // setzen und die Mütze sonst in die Länge gezogen wird
+    + '.wx-muetze{position:absolute;top:-10px;right:7px;width:27px!important;'
+    + 'height:auto!important;transform:rotate(12deg);pointer-events:none;z-index:2;'
     + 'filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}'
     // Schnee in drei Ebenen
     + '.wx-schnee{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}'
