@@ -46,6 +46,22 @@
     + '100%{transform:translateY(108vh) translateX(-10px)}}'
     + '@keyframes wx-drehen{to{transform:rotate(360deg)}}'
     // Mütze und Schneehaube
+    // Schlittenflug und Elfen
+    + '.wx-schlitten{position:fixed;top:15vh;left:0;width:min(350px,62vw);z-index:9998;'
+    + 'pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,228,160,.4)) drop-shadow(0 2px 3px rgba(0,0,0,.25));'
+    + 'transform:translateX(-60vw);animation:wx-flug 58s linear infinite;animation-delay:2s}'
+    + '@keyframes wx-flug{0%{transform:translateX(-60vw) translateY(0) rotate(-2deg)}'
+    + '7%{transform:translateX(-10vw) translateY(-2.5vh) rotate(-3deg)}'
+    + '15%{transform:translateX(45vw) translateY(1.5vh) rotate(-1deg)}'
+    + '24%{transform:translateX(118vw) translateY(-3vh) rotate(-3deg)}'
+    + '24.01%,100%{transform:translateX(130vw) translateY(-3vh)}}'
+    + '.wx-elf-haeng{position:absolute;width:54px;pointer-events:none;'
+    + 'filter:drop-shadow(0 4px 6px rgba(26,26,26,.25))}'
+    + (ruhig ? '' : '.wx-elf-haeng svg{animation:wx-pendeln 4.4s ease-in-out infinite;transform-origin:56% 0}')
+    + '.wx-elf-sitz{position:absolute;top:-52px;right:34px;width:64px;pointer-events:none;'
+    + 'filter:drop-shadow(0 4px 6px rgba(26,26,26,.22))}'
+    + (ruhig ? '' : '.wx-hammer{animation:wx-haemmern 1.1s ease-in-out infinite;transform-origin:8px 26px}'
+      + '@keyframes wx-haemmern{0%,100%{transform:rotate(0)}45%{transform:rotate(-38deg)}60%{transform:rotate(6deg)}}')
     + '.wx-muetze{position:absolute;top:-8px;left:-8px;width:26px;height:26px;'
     + 'transform:rotate(-18deg);pointer-events:none}'
     + '.logo{position:relative}'
@@ -96,10 +112,10 @@
       }
       // Kugel am tiefsten Punkt, abwechselnd Gold und Rot
       var tp = punktAufBogen(x0, x1, tiefe, oben, 0.5);
-      var gold = g % 2 === 0;
-      var kf = gold ? '#d9a94e' : '#b23a48', kh = gold ? '#f3d492' : '#d4707c';
-      s += '<line x1="' + tp.x + '" y1="' + (tp.y + 2) + '" x2="' + tp.x + '" y2="' + (tp.y + 10) + '" stroke="#8a7340" stroke-width="1.2"/>'
-        + '<rect x="' + (tp.x - 2.6) + '" y="' + (tp.y + 9) + '" width="5.2" height="4.4" rx="1.4" fill="#8a7340"/>'
+      var hell = g % 2 === 0;
+      var kf = hell ? '#c9414f' : '#9f2f3c', kh = hell ? '#e2848e' : '#c96a74';
+      s += '<line x1="' + tp.x + '" y1="' + (tp.y + 2) + '" x2="' + tp.x + '" y2="' + (tp.y + 10) + '" stroke="#6e2730" stroke-width="1.2"/>'
+        + '<rect x="' + (tp.x - 2.6) + '" y="' + (tp.y + 9) + '" width="5.2" height="4.4" rx="1.4" fill="#6e2730"/>'
         + '<circle cx="' + tp.x + '" cy="' + (tp.y + 21) + '" r="8.4" fill="' + kf + '"/>'
         + '<path d="M' + (tp.x - 6) + ' ' + (tp.y + 18) + ' Q' + tp.x + ' ' + (tp.y + 14) + ',' + (tp.x + 6) + ' ' + (tp.y + 18) + '" fill="none" stroke="' + kh + '" stroke-width="1.6" opacity=".9"/>'
         + '<circle cx="' + (tp.x - 2.8) + '" cy="' + (tp.y + 18) + '" r="2" fill="rgba(255,255,255,.85)"/>';
@@ -130,13 +146,13 @@
       + '<line x1="75" y1="0" x2="75" y2="40" stroke="#b23a48" stroke-width="2.4"/>'
       + '<path d="M75 12 C66 4 56 8 60 16 C63 22 71 20 75 14 C79 20 87 22 90 16 C94 8 84 4 75 12 Z" fill="#b23a48"/>'
       + '<circle cx="75" cy="13" r="2.6" fill="#8e2f3c"/>'
-      + '<rect x="70" y="38" width="10" height="7" rx="2" fill="#8a7340"/>'
-      + '<circle cx="75" cy="88" r="46" fill="#fffdf7" stroke="#d9a94e" stroke-width="3"/>'
-      + '<circle cx="75" cy="88" r="40" fill="none" stroke="rgba(217,169,78,.35)" stroke-width="1.2"/>'
+      + '<rect x="70" y="38" width="10" height="7" rx="2" fill="#6e2730"/>'
+      + '<circle cx="75" cy="88" r="46" fill="#fffdf7" stroke="#b23a48" stroke-width="3"/>'
+      + '<circle cx="75" cy="88" r="40" fill="none" stroke="rgba(178,58,72,.3)" stroke-width="1.2"/>'
       + '<text x="75" y="82" text-anchor="middle" font-family="Caveat,cursive" font-size="21" fill="#b23a48" font-weight="700">Frohe</text>'
       + '<text x="75" y="103" text-anchor="middle" font-family="Caveat,cursive" font-size="21" fill="#b23a48" font-weight="700">Weihnachten!</text>'
-      + '<path d="M60 112 Q75 120 90 112" fill="none" stroke="#d9a94e" stroke-width="1.4" opacity=".7"/>'
-      + '<path d="M70 64 l2.2 4.6 5 .6-3.7 3.4.9 4.9-4.4-2.4-4.4 2.4.9-4.9-3.7-3.4 5-.6z" fill="#d9a94e" opacity=".9"/>'
+      + '<path d="M60 112 Q75 120 90 112" fill="none" stroke="#b23a48" stroke-width="1.4" opacity=".7"/>'
+      + '<path d="M75 52 l2.2 4.6 5 .6-3.7 3.4.9 4.9-4.4-2.4-4.4 2.4.9-4.9-3.7-3.4 5-.6z" fill="#b23a48" opacity=".9"/>'
       + '</g></svg>';
   }
 
@@ -152,6 +168,107 @@
     + [0, 60, 120, 180, 240, 300].map(function (w) {
       return '<g transform="rotate(' + w + ' 12 12)"><path d="M12 12 L12 2.6 M12 5.6 L9.8 3.6 M12 5.6 L14.2 3.6 M12 8.6 L10.2 7 M12 8.6 L13.8 7"/></g>';
     }).join('') + '</svg>';
+
+  // ---- Weihnachtsmann mit Schlitten und zwei Rentieren (Silhouette) --------
+  var SIL = '#5a2330';
+  function rentier(x, y, gr) {
+    var g = '<g transform="translate(' + x + ' ' + y + ') scale(' + gr + ')" fill="' + SIL + '" stroke="' + SIL + '" stroke-linecap="round">'
+      // Rumpf und Hals
+      + '<ellipse cx="0" cy="0" rx="25" ry="10.5" transform="rotate(-7)"/>'
+      + '<path d="M16 -4 L31 -24 L39 -21 L26 -1 Z" stroke="none"/>'
+      // Kopf, Ohr, Geweih
+      + '<ellipse cx="37" cy="-25" rx="8.5" ry="5.4" transform="rotate(-16 37 -25)" stroke="none"/>'
+      + '<path d="M33 -30 l-3 -5" stroke-width="2.6"/>'
+      + '<path d="M39 -31 l3 -11 M42 -42 l-5 -4 M42 -42 l6 -3 M40 -36 l-5 -2" fill="none" stroke-width="2.2"/>'
+      + '<path d="M44 -30 l6 -9 M50 -39 l-4 -4 M50 -39 l5 -1" fill="none" stroke-width="2"/>'
+      // Beine im gestreckten Flug-Galopp
+      + '<path d="M14 6 L34 15 M18 7 L30 22" fill="none" stroke-width="4.4"/>'
+      + '<path d="M-14 6 L-32 14 M-10 8 L-24 22" fill="none" stroke-width="4.4"/>'
+      // Schwanz
+      + '<path d="M-24 -4 l-6 -6" stroke-width="3.6"/>'
+      + '</g>';
+    return g;
+  }
+  function schlittenSvg() {
+    var s2 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 130" style="display:block;width:100%;overflow:visible">'
+      // Funkel-Spur hinter dem Schlitten
+      + [[2, 64, 1], [14, 84, .8], [-12, 46, .7], [-26, 72, .55], [-42, 58, .4]].map(function (st, i) {
+        return '<path class="wx-licht" style="animation-delay:' + (i * 0.5) + 's" transform="translate(' + st[0] + ' ' + st[1] + ') scale(' + st[2] + ')" '
+          + 'd="M0 -6 L1.6 -1.6 6 0 1.6 1.6 0 6 -1.6 1.6 -6 0 -1.6 -1.6 Z" fill="#e8bf6e"/>';
+      }).join('')
+      // Schlitten mit Kufe
+      + '<g fill="' + SIL + '" stroke="' + SIL + '">'
+      + '<path d="M30 88 Q24 70 42 66 L122 66 Q136 66 139 52 L147 53 Q146 72 128 76 L122 76 L122 88 Q76 98 30 88 Z" stroke="none"/>'
+      + '<path d="M22 100 Q18 92 30 92 L138 92 Q152 92 157 80" fill="none" stroke-width="3.4" stroke-linecap="round"/>'
+      + '<circle cx="159" cy="78" r="3.4" fill="none" stroke-width="2.6"/>'
+      + '<path d="M36 92 l0 -5 M118 92 l0 -5" stroke-width="3"/>'
+      // Geschenksack
+      + '<circle cx="48" cy="52" r="17" stroke="none"/>'
+      + '<path d="M48 36 q4 -6 1 -9" fill="none" stroke-width="3"/>'
+      // Weihnachtsmann
+      + '<circle cx="90" cy="52" r="14" stroke="none"/>'
+      + '<circle cx="99" cy="29" r="9" stroke="none"/>'
+      + '<path d="M91 23 L115 9 L109 28 Z" stroke="none"/>'
+      + '<path d="M90 25 L107 15" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+      + '<circle cx="116" cy="8" r="3.4" fill="#fff" stroke="none"/>'
+      + '<path d="M102 42 L128 50" stroke-width="4.4" stroke-linecap="round"/>'
+      + '</g>'
+      // Zügel zu beiden Rentieren
+      + '<path d="M128 50 Q175 62 206 70 Q255 52 285 40 M206 70 Q290 66 322 44" fill="none" stroke="' + SIL + '" stroke-width="1.6" opacity=".85"/>'
+      + rentier(236, 78, 0.92)
+      + rentier(334, 56, 1)
+      + '</svg>';
+    return s2;
+  }
+
+  // ---- Elfen ----------------------------------------------------------------
+  function elfHaengendSvg() {
+    // hält sich mit einem Arm am Girlanden-Seil und trägt eine goldene Kugel
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 96" style="display:block;width:100%;overflow:visible">'
+      + '<path d="M31 2 L26 24" stroke="#f0c69d" stroke-width="4.4" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="29" cy="32" r="8.6" fill="#f6cfa6"/>'
+      + '<path d="M20.5 30 Q24 12 45 16 Q35 20 37 29 Z" fill="#2f6a4c"/>'
+      + '<circle cx="44.5" cy="15" r="3" fill="#fff"/>'
+      + '<rect x="19.5" y="27.5" width="19" height="4" rx="2" fill="#fff"/>'
+      + '<circle cx="26.5" cy="32.5" r="1.1" fill="#4a3226"/><circle cx="32.5" cy="32.5" r="1.1" fill="#4a3226"/>'
+      + '<path d="M27 36.5 q2.4 2 4.8 0" stroke="#c46a5a" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M22 42 L37 42 L34.5 66 L24.5 66 Z" fill="#2f6a4c"/>'
+      + '<rect x="22.5" y="52" width="14" height="3.4" fill="#b23a48"/>'
+      + '<path d="M25 44 L13 55" stroke="#2f6a4c" stroke-width="4.2" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="11" cy="60" r="5.4" fill="#c9414f"/>'
+      + '<circle cx="9.4" cy="58.4" r="1.5" fill="rgba(255,255,255,.8)"/>'
+      + '<path d="M26 66 L24 82 M33 66 L34 82" stroke="#b23a48" stroke-width="4.4" stroke-linecap="round" fill="none"/>'
+      + '<path d="M24 82 q-6 1 -7 5 q4 2 8 -1 Z" fill="#2a4435"/>'
+      + '<path d="M34 82 q6 1 7 5 q-4 2 -8 -1 Z" fill="#2a4435"/>'
+      + '</svg>';
+  }
+  function elfSitzendSvg() {
+    // sitzt auf der Schneehaube der Karte und hämmert an einem Geschenk
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" style="display:block;width:100%;overflow:visible">'
+      // Geschenk
+      + '<rect x="4" y="46" width="19" height="15" rx="2" fill="#b23a48"/>'
+      + '<rect x="11.6" y="46" width="3.8" height="15" fill="#fff"/>'
+      + '<rect x="4" y="51.5" width="19" height="3.4" fill="#fff"/>'
+      + '<path d="M11 44 q2.5 -4 4.5 0 q2 -4 4.5 0" fill="none" stroke="#fff" stroke-width="2"/>'
+      // Hammer-Arm (animiert)
+      + '<g class="wx-hammer"><path d="M40 44 L26 36" stroke="#2f6a4c" stroke-width="4.2" stroke-linecap="round" fill="none"/>'
+      + '<rect x="18" y="28" width="5" height="13" rx="1.6" fill="#8a6a44" transform="rotate(-28 20 34)"/>'
+      + '<rect x="12" y="24" width="12" height="7" rx="2" fill="#4a5560" transform="rotate(-28 18 27)"/></g>'
+      // Körper sitzend
+      + '<path d="M40 36 L58 36 L56 58 L42 58 Z" fill="#2f6a4c"/>'
+      + '<rect x="41" y="47" width="16.4" height="3.4" fill="#b23a48"/>'
+      + '<circle cx="51" cy="26" r="8.6" fill="#f6cfa6"/>'
+      + '<path d="M43 23 Q46 6 66 10 Q57 14 59 23 Z" fill="#b23a48"/>'
+      + '<circle cx="65.5" cy="9" r="3" fill="#fff"/>'
+      + '<rect x="42" y="21" width="18.5" height="4" rx="2" fill="#fff"/>'
+      + '<circle cx="48.5" cy="26.5" r="1.1" fill="#4a3226"/><circle cx="54.5" cy="26.5" r="1.1" fill="#4a3226"/>'
+      + '<path d="M49 30.5 q2.4 2 4.8 0" stroke="#c46a5a" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+      // Beine baumeln über die Kartenkante
+      + '<path d="M45 58 L42 72 M54 58 L55 72" stroke="#b23a48" stroke-width="4.4" stroke-linecap="round" fill="none"/>'
+      + '<path d="M42 72 q-6 1 -7 5 q4 2 8 -1 Z" fill="#2a4435"/>'
+      + '<path d="M55 72 q6 1 7 5 q-4 2 -8 -1 Z" fill="#2a4435"/>'
+      + '</svg>';
+  }
 
   function einbauen() {
     var header = document.querySelector('.header');
@@ -175,7 +292,9 @@
         girlande.innerHTML = girlandeSvg(b)
           + '<div style="position:absolute;top:26px;' + (klein ? 'right:4%' : 'right:9%') + ';'
           + 'width:' + (klein ? 116 : 150) + 'px;filter:drop-shadow(0 8px 14px rgba(26,26,26,.18))">'
-          + anhaengerSvg() + '</div>';
+          + anhaengerSvg() + '</div>'
+          + '<div class="wx-elf-haeng" style="top:3px;' + (klein ? 'left:6%' : 'left:17%') + '">'
+          + elfHaengendSvg() + '</div>';
       };
       zeichnen();
       var warte;
@@ -203,6 +322,20 @@
       haube.setAttribute('aria-hidden', 'true');
       haube.innerHTML = haubeSvg();
       karte.appendChild(haube);
+      var elf = document.createElement('span');
+      elf.className = 'wx-elf-sitz';
+      elf.setAttribute('aria-hidden', 'true');
+      elf.innerHTML = elfSitzendSvg();
+      karte.appendChild(elf);
+    }
+
+    // Der Weihnachtsmann fliegt alle knapp 60 Sekunden einmal übers Bild
+    if (!ruhig && !document.querySelector('.wx-schlitten')) {
+      var flug = document.createElement('div');
+      flug.className = 'wx-schlitten';
+      flug.setAttribute('aria-hidden', 'true');
+      flug.innerHTML = schlittenSvg();
+      document.body.appendChild(flug);
     }
 
     // Schneefall in drei Ebenen
