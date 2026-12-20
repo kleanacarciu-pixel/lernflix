@@ -22,39 +22,34 @@
 
   var ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Caveat für den Gruß, falls die Seite die Schrift nicht ohnehin lädt
-  if (!document.querySelector('link[href*="Caveat"]')) {
-    var schrift = document.createElement('link');
-    schrift.rel = 'stylesheet';
-    schrift.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap';
-    document.head.appendChild(schrift);
-  }
-
   var css = ''
     // Kugel samt Gruß, rechts oben an der Seite
-    + '.wx-deko{position:absolute;top:0;right:26px;width:190px;z-index:50;'
+    + '.wx-deko{position:absolute;top:0;right:34px;width:190px;z-index:50;'
     + 'pointer-events:none;text-align:center}'
     + '.wx-kugel{display:block;width:170px;margin:0 auto;'
     + 'filter:drop-shadow(0 16px 22px rgba(20,20,20,.25));transform-origin:50% 0}'
-    + (ruhig ? '' : '.wx-kugel{animation:wx-pendeln 6.5s ease-in-out infinite}'
-      + '@keyframes wx-pendeln{0%,100%{transform:rotate(1.4deg)}50%{transform:rotate(-1.4deg)}}')
-    + '.wx-gruss{margin-top:10px;font-family:Caveat,cursive;line-height:1.05}'
-    + '.wx-gruss b{display:block;font-size:30px;font-weight:700}'
-    + '.wx-gruss span{display:block;font-size:20px;font-weight:600;margin-top:3px}'
+    + (ruhig ? '' : '.wx-kugel{animation:wx-pendeln 3.6s ease-in-out infinite}'
+      + '@keyframes wx-pendeln{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}')
+    + '.wx-gruss{margin-top:12px;font-family:"Playfair Display",Georgia,serif;line-height:1.3}'
+    + '.wx-gruss i{display:block;font-size:13px;font-style:normal;'
+    + 'letter-spacing:.14em;text-transform:uppercase;opacity:.85}'
+    + '.wx-gruss b{display:block;font-size:21px;font-weight:700;margin-top:4px}'
+    + '.wx-gruss span{display:block;font-size:16px;font-style:italic;margin-top:2px}'
     + '.wx-hell{color:#fff;text-shadow:0 2px 12px rgba(10,14,18,.6)}'
     + '.wx-dunkel{color:#9f2f3c;text-shadow:0 1px 0 rgba(255,255,255,.6)}'
+    + '.wx-band{padding:20px 16px 2px;text-align:center}'
     + '@media (max-width:760px){'
     + '.wx-deko{right:8px;width:120px}'
-    + '.wx-kugel{width:100px}'
-    + '.wx-gruss b{font-size:22px}.wx-gruss span{font-size:15px}}'
+    + '.wx-kugel{width:94px}'
+    + '.wx-gruss i{font-size:11px}.wx-gruss b{font-size:17px}.wx-gruss span{font-size:13px}}'
     // Auf schmalen Unterseiten (weißes Menü) läuft der Schmuck im Textfluss
     // mit, damit die Kugel keine Überschrift verdeckt.
     + '.wx-deko.wx-fluss{position:static;width:124px;margin:0 14px 2px auto}'
     + '.wx-fluss .wx-kugel{width:92px}'
     // Mütze auf dem Logo
     + '.logo{position:relative}'
-    + '.wx-muetze{position:absolute;top:-15px;left:-12px;width:48px;'
-    + 'transform:rotate(-12deg);pointer-events:none;z-index:2;'
+    + '.wx-muetze{position:absolute;top:-16px;left:13px;width:28px;'
+    + 'transform:rotate(-4deg);pointer-events:none;z-index:2;'
     + 'filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}'
     // Schnee in drei Ebenen
     + '.wx-schnee{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}'
@@ -79,19 +74,31 @@
     if (!document.querySelector('.wx-deko')) {
       var schmal = window.matchMedia('(max-width:760px)').matches;
       var imFluss = schmal && !aufFoto;
+      var hero = document.querySelector('.hero');
+      // Auf dem Handy auf der Startseite: Gruß als eigener Block unter dem
+      // Foto, sonst wäre weiße Schrift auf der weißen Karte unlesbar.
+      var grussExtern = schmal && aufFoto && hero && hero.parentNode;
+      var grussHtml =
+        '<i>Lerne mit Anna</i>'
+        + '<b>w\u00fcnscht euch frohe Weihnachten</b>'
+        + '<span>und ein gutes neues Jahr</span>';
       var deko = document.createElement('div');
       deko.className = 'wx-deko' + (imFluss ? ' wx-fluss' : '');
       deko.setAttribute('aria-hidden', 'true');
       deko.innerHTML =
         '<img class="wx-kugel" src="/assets/weihnachten/kugel.png" alt="" onerror="this.parentNode.removeChild(this)">'
-        + '<div class="wx-gruss ' + (aufFoto ? 'wx-hell' : 'wx-dunkel') + '">'
-        + '<b>Frohe Weihnachten</b>'
-        + '<span>w\u00fcnscht eure Kleana</span>'
-        + '</div>';
+        + (grussExtern ? '' : '<div class="wx-gruss ' + (aufFoto ? 'wx-hell' : 'wx-dunkel') + '">' + grussHtml + '</div>');
       if (imFluss && header && header.parentNode === document.body) {
         document.body.insertBefore(deko, header.nextSibling);
       } else {
         document.body.appendChild(deko);
+      }
+      if (grussExtern) {
+        var band = document.createElement('div');
+        band.className = 'wx-gruss wx-dunkel wx-band';
+        band.setAttribute('aria-hidden', 'true');
+        band.innerHTML = grussHtml;
+        hero.parentNode.insertBefore(band, hero.nextSibling);
       }
     }
 
@@ -122,9 +129,9 @@
         f.style.animationDelay = (-Math.random() * 30) + 's';
         feld.appendChild(f);
       }
-      for (var a = 0; a < 16; a++) flocke('wx-fern', 2.5 + Math.random() * 2, 20 + Math.random() * 10, 0.4 + Math.random() * 0.25);
-      for (var b = 0; b < 11; b++) flocke('wx-mittel', 4.5 + Math.random() * 3, 13 + Math.random() * 6, 0.5 + Math.random() * 0.25);
-      for (var c = 0; c < 8; c++) flocke('wx-nah', 7 + Math.random() * 5, 9 + Math.random() * 5, 0.3 + Math.random() * 0.15);
+      for (var a = 0; a < 26; a++) flocke('wx-fern', 2.5 + Math.random() * 2.5, 18 + Math.random() * 10, 0.5 + Math.random() * 0.3);
+      for (var b = 0; b < 18; b++) flocke('wx-mittel', 4.5 + Math.random() * 3.5, 12 + Math.random() * 6, 0.6 + Math.random() * 0.3);
+      for (var c = 0; c < 12; c++) flocke('wx-nah', 7 + Math.random() * 5, 8 + Math.random() * 5, 0.38 + Math.random() * 0.18);
       document.body.appendChild(feld);
     }
   }
