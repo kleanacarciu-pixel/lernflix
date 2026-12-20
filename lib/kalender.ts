@@ -573,21 +573,56 @@ export async function slotKonflikt(date: string, hour: number, dauerMin: number)
 }
 
 // Datums-Listen für die Tooltips (Minus/Plus/Nachhol) eines Schülers
-export async function balanceDates(studentId: string) {
+export async function balanceDates(studentId: string, offen?: OffeneZaehler) {
   const sb = service();
-  const { data } = await sb.from("appointments").select("slot_date,hour,kind,credited,counted,note,status")
+  const { data } = await sb.from("appointments").select("slot_date,hour,kind,credited,counted,note,status,abrechnung_id")
     .eq("student_id", studentId).order("slot_date", { ascending: false }).limit(120);
-  return groupBalanceDates((data || []) as BalRow[]);
+  return groupBalanceDates((data || []) as BalRow[], offen);
 }
-type BalRow = { slot_date: string; hour: number; kind: string; credited: boolean; counted: string | null; note: string | null; status: string };
-export function groupBalanceDates(rows: BalRow[]) {
-  const minus: string[] = [], plus: string[] = [], nach: string[] = [];
-  rows.forEach((a) => {
-    const label = prettyDate(a.slot_date, a.hour).replace(" um ", ", ");
-    if (a.kind === "absage" && a.credited) minus.push(label);
-    else if (a.kind === "absage" && a.note === NOTE_ANNA_CANCEL) nach.push(label);
-    // Plus nur für nicht-abgesagte Extra-Stunden (abgesagte wurden zurückgerechnet)
-    if (a.counted === "plus" && a.status !== "abgesagt") plus.push(label);
-  });
-  return { minus, plus, nach };
+type BalRow = { slot_date: string; hour: number; kind: string; credited: boolean; counted: string | null; note: string | null; status: string; abrechnung_id?: string | null };
+/** Die offenen Stände laut Konto (profiles) – die Zähler neben den Listen. */
+export type OffeneZaehler = { minus: number; plus: number; nach: number };
+
+/**
+ * Datums-Listen (neueste zuerst) als VERLAUF: Jedes Datum bleibt stehen und
+ * sagt, ob es noch offen oder schon erledigt ist (Kleana, Dez. 2026: „bei
+ * Gutschrift stehen 3 Daten, der Zähler sagt 1 – welche ist offen?").
+ * Offen sind die neuesten so vielen Einträge, wie der Zähler angibt – der
+ * Zähler ist maßgeblich, auch nach Handkorrekturen mit „+"/„−". Sagt er mehr,
+ * als Daten da sind, steht der Rest als „ohne Datum (von Hand)" darunter.
+ * Ohne `offen` gibt es nur die reinen Daten (wie früher).
+ */
+export function groupBalanceDates(rows: BalRow[], offen?: OffeneZaehler) {
+  const sortiert = [...rows].sort((a, b) => b.slot_date.localeCompare(a.slot_date) || Number(b.hour) - Number(a.hour));
+  const label = (a: BalRow) => prettyDate(a.slot_date, a.hour).replace(" um ", ", ");
+  const markiere = (liste: BalRow[], anzahlOffen: number | undefined, erledigt: string) => {
+    if (anzahlOffen === undefined) return liste.map(label);
+    const aus = liste.map((a, i) => `${label(a)} – ${i < anzahlOffen ? "offen" : `✓ ${erledigt}`}`);
+    const ohneDatum = anzahlOffen - liste.length;
+    if (ohneDatum > 0) aus.push(`+ ${ohneDatum} offen ohne Datum (von Hand eingetragen)`);
+    return aus;
+  };
+  const minusRows = sortiert.filter((a) => a.kind === "absage" && a.credited);
+  const nachRows = sortiert.filter((a) => a.kind === "absage" && !a.credited && a.note === NOTE_ANNA_CANCEL);
+  // Plus nur für nicht-abgesagte Extra-Stunden (abgesagte wurden zurückgerechnet).
+  // Abgerechnete sind erledigt und zählen nicht mehr zum offenen Zähler.
+  const plusRows = sortiert.filter((a) => a.counted === "plus" && a.status !== "abgesagt");
+  const plusOffenRows = plusRows.filter((a) => !a.abrechnung_id);
+  let plus: string[];
+  if (!offen) plus = plusRows.map(label);
+  else {
+    const offenMarkiert = markiere(plusOffenRows, offen.plus, "verrechnet");
+    const offenMap = new Map(plusOffenRows.map((a, i) => [a, offenMarkiert[i]]));
+    plus = plusRows.map((a) => offenMap.get(a) ?? `${label(a)} – ✓ abgerechnet`);
+    // Später als Ersatz einer Absage verwendete Zusatzstunden (warplus) –
+    // sonst verschwänden sie spurlos aus der Liste.
+    sortiert.filter((a) => a.kind === "einzel" && a.status === "bestaetigt" && a.note === "warplus")
+      .forEach((a) => plus.push(`${label(a)} – ✓ als Ersatz verrechnet`));
+    plus.push(...offenMarkiert.slice(plusOffenRows.length));
+  }
+  return {
+    minus: markiere(minusRows, offen?.minus, "nachgeholt"),
+    plus,
+    nach: markiere(nachRows, offen?.nach, "nachgeholt"),
+  };
 }
