@@ -31,6 +31,12 @@ type Plus = {
   posten?: { datum: string; dauerMin: number; betragCent: number }[];
   warnung: boolean;
 };
+/** Bereits abgerechnete Zusatzstunden – bleiben als Verlauf mit Datum sichtbar. */
+type PlusAbgerechnet = {
+  id: string; schuelerId: string; name: string; abgerechnetAm: string;
+  anzahl: number; summeCent: number; faelligAm: string; bezahltAm: string | null;
+  termine: { datum: string; dauerMin: number }[];
+};
 /** Gehaltene Stunde vor dem ersten Vertragstermin – zum Übernehmen als Plus. */
 type VorvertragStunde = {
   schuelerId: string; name: string; datum: string; minuten: number;
@@ -92,6 +98,7 @@ export default function ZahlungenSeite() {
   const [zeilen, setZeilen] = useState<Zeile[]>([]);
   const [plus, setPlus] = useState<Plus[]>([]);
   const [vorvertrag, setVorvertrag] = useState<VorvertragStunde[]>([]);
+  const [plusAbgerechnet, setPlusAbgerechnet] = useState<PlusAbgerechnet[]>([]);
   const [vorlagen, setVorlagen] = useState<Vorlage[]>([]);
   const [offenVorlagen, setOffenVorlagen] = useState(false);
   // Nachtragen einer bereits gehaltenen Stunde (z. B. vor Vertragsbeginn):
@@ -141,6 +148,7 @@ export default function ZahlungenSeite() {
       setZeilen((u.zeilen || []) as Zeile[]);
       setPlus((p.schueler || []) as Plus[]);
       setVorvertrag((p.vorvertrag || []) as VorvertragStunde[]);
+      setPlusAbgerechnet((p.abgerechnet || []) as PlusAbgerechnet[]);
       setAlleSchueler(((k.students || []) as { id: string; name: string }[])
         .map((s) => ({ id: s.id, name: s.name })));
     } catch (e) {
@@ -482,6 +490,29 @@ export default function ZahlungenSeite() {
               </button>
             </div>
           ))}
+          {/* Verlauf: Nach dem Abrechnen verschwanden die Stunden samt Datum aus
+              der Liste – Kleana will sie als Historie behalten. */}
+          {plusAbgerechnet.length > 0 && (
+            <details style={{ border: `1px solid ${F.line}`, borderRadius: 10, padding: '10px 14px', marginTop: 14 }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 600, color: F.blue }}>
+                🧾 Bereits abgerechnet – Verlauf ({plusAbgerechnet.length})
+              </summary>
+              {plusAbgerechnet.map((a) => (
+                <div key={a.id} style={{ padding: '8px 0', borderTop: `1px solid ${F.line}` }}>
+                  <div style={{ fontSize: 14 }}>
+                    <b>{a.name}</b> · abgerechnet am {a.abgerechnetAm.slice(8, 10)}.{a.abgerechnetAm.slice(5, 7)}.{a.abgerechnetAm.slice(0, 4)} ·{' '}
+                    {a.anzahl} {a.anzahl === 1 ? 'Stunde' : 'Stunden'} · <b>{eur(a.summeCent)}</b>
+                    {a.bezahltAm && <span style={{ ...pille, background: 'rgba(18,122,92,.12)', color: '#127a5c' }}>bezahlt</span>}
+                  </div>
+                  <div style={{ color: F.muted, fontSize: 12 }}>
+                    {a.termine.length
+                      ? a.termine.map((x) => `${x.datum.slice(8, 10)}.${x.datum.slice(5, 7)}.${x.datum.slice(0, 4)}${x.dauerMin !== 60 ? ` (${x.dauerMin} Min.)` : ''}`).join(' · ')
+                      : 'Einzelne Daten nicht mehr zugeordnet'}
+                  </div>
+                </div>
+              ))}
+            </details>
+          )}
         </section>
 
         {/* ------------------------------------------------- Notiz / Automatik */}

@@ -118,3 +118,25 @@ describe("Wächter: der Verlauf hängt am Kalender", () => {
     assert.match(route, /NOTE_ANNA_CANCEL_PLUS : NOTE_ANNA_CANCEL/);
   });
 });
+
+describe("Abgerechnete Zusatzstunden bleiben als Verlauf sichtbar", () => {
+  test("eine abgerechnete Plusstunde steht weiter mit Datum im Verlauf", () => {
+    const [e] = kontoVerlauf([zeile({ slot_date: "2026-11-27", kind: "einzel", status: "bestaetigt", counted: "plus", abrechnung_id: "abr-1" })]);
+    assert.equal(e.art, "plus");
+    assert.equal(e.datum, "2026-11-27");
+    assert.match(e.text, /bereits abgerechnet/);
+  });
+  test("eine offene Plusstunde wird weiter als offen beschrieben", () => {
+    const [e] = kontoVerlauf([zeile({ kind: "einzel", status: "bestaetigt", counted: "plus" })]);
+    assert.doesNotMatch(e.text, /bereits abgerechnet/);
+    assert.match(e.text, /Schuljahresende/);
+  });
+  test("Wächter: Zahlungen-Seite zeigt den Abrechnungs-Verlauf", () => {
+    const seite = readFileSync("app/zahlungen/page.tsx", "utf8");
+    assert.match(seite, /Bereits abgerechnet – Verlauf/);
+    const route = readFileSync("app/api/zahlungen/route.ts", "utf8");
+    assert.match(route, /abgerechnetePlusstunden\(\)/);
+    const kal = readFileSync("app/api/kalender/route.ts", "utf8");
+    assert.match(kal, /counted,note,status,abrechnung_id/);
+  });
+});

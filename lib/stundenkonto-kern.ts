@@ -220,6 +220,8 @@ export type VerlaufEintrag = { datum: string; hour: number; art: VerlaufArt; tex
 export function kontoVerlauf(rows: {
   slot_date: string; hour: number; kind: string; credited: boolean;
   counted: string | null; note: string | null; status: string;
+  /** Gesetzt, sobald die Zusatzstunde abgerechnet ist – sie bleibt im Verlauf. */
+  abrechnung_id?: string | null;
 }[]): VerlaufEintrag[] {
   const aus: VerlaufEintrag[] = [];
   for (const a of rows) {
@@ -254,7 +256,9 @@ export function kontoVerlauf(rows: {
       } else if (a.counted === "makeup") {
         aus.push({ ...basis, art: "nachEingeloest", text: "Nachholstunde – Gutschrift von Anna eingelöst (−1 Gutschrift)" });
       } else if (a.counted === "plus") {
-        aus.push({ ...basis, art: "plus", text: "Zusatzstunde (+1 Plus, Abrechnung am Schuljahresende)" });
+        aus.push({ ...basis, art: "plus", text: a.abrechnung_id
+          ? "Zusatzstunde (+1 Plus) – bereits abgerechnet"
+          : "Zusatzstunde (+1 Plus, Abrechnung am Schuljahresende)" });
       }
       // counted null: normale Termine ohne Konto-Bewegung – gehören nicht in den Verlauf
     }
