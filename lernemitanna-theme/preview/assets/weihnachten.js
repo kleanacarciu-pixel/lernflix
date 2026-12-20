@@ -9,8 +9,9 @@
 //     (aus bei "Bewegung reduzieren")
 //   * eine echte rote Christbaumkugel (Foto) hängt rechts am Band und
 //     pendelt ganz leicht
-//   * darunter der handschriftliche Gruß "Frohe Weihnachten – wünscht
-//     eure Kleana"
+//   * beim ersten Öffnen eine bildschirmfüllende Grußkarte ("Lerne mit
+//     Anna wünscht euch frohe Weihnachten"), die nach ein paar Sekunden
+//     von selbst verschwindet – einmal je Besuch
 //   * eine echte Weihnachtsmannmütze (Foto) auf dem Logo
 // =============================================================================
 (function () {
@@ -30,21 +31,27 @@
     + 'filter:drop-shadow(0 16px 22px rgba(20,20,20,.25));transform-origin:50% 0}'
     + (ruhig ? '' : '.wx-kugel{animation:wx-pendeln 3.6s ease-in-out infinite}'
       + '@keyframes wx-pendeln{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}')
-    + '.wx-gruss{display:inline-block;box-sizing:border-box;max-width:100%;'
-    + 'margin-top:12px;padding:13px 18px 14px;'
-    + 'font-family:"Playfair Display",Georgia,serif;line-height:1.3;color:#8f2b37;'
-    + 'background:rgba(255,253,248,.92);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);'
-    + 'border:1px solid rgba(159,47,60,.16);border-radius:14px;'
-    + 'box-shadow:0 10px 30px rgba(15,17,20,.14)}'
-    + '.wx-gruss i{display:block;font-size:12px;font-style:normal;'
-    + 'letter-spacing:.16em;text-transform:uppercase;opacity:.8}'
-    + '.wx-gruss b{display:block;font-size:19px;font-weight:700;margin-top:4px}'
-    + '.wx-gruss span{display:block;font-size:15px;font-style:italic;margin-top:2px}'
-    + '.wx-band{margin:18px auto 4px;text-align:center}'
     + '@media (max-width:760px){'
     + '.wx-deko{right:8px;width:120px}'
-    + '.wx-kugel{width:94px}'
-    + '.wx-gruss i{font-size:10px}.wx-gruss b{font-size:15px}.wx-gruss span{font-size:12px}}'
+    + '.wx-kugel{width:94px}}'
+    // Bildschirmfüllende Grußkarte beim Öffnen der Seite
+    + '.wx-karte{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;'
+    + 'justify-content:center;box-sizing:border-box;padding:30px 22px;text-align:center;'
+    + 'overflow:hidden;cursor:pointer;'
+    + 'background:linear-gradient(170deg,#fbf8f2,#f4ecdf 55%,#ece0cd);'
+    + 'opacity:0;transition:opacity .9s ease}'
+    + '.wx-karte.wx-da{opacity:1}'
+    + '.wx-karte .wx-kugel{position:absolute;top:0;left:50%;width:150px;margin-left:-75px}'
+    + '.wx-karte-text{position:relative;font-family:"Playfair Display",Georgia,serif;'
+    + 'color:#8f2b37;max-width:680px;margin-top:10vh}'
+    + '.wx-karte-text i{display:block;font-size:15px;font-style:normal;'
+    + 'letter-spacing:.22em;text-transform:uppercase;opacity:.8}'
+    + '.wx-karte-text b{display:block;font-weight:700;font-size:clamp(30px,6vw,48px);'
+    + 'line-height:1.15;margin-top:14px}'
+    + '.wx-karte-text span{display:block;font-style:italic;'
+    + 'font-size:clamp(19px,3.4vw,28px);margin-top:10px}'
+    + '.wx-karte-linie{width:74px;height:1px;background:rgba(159,47,60,.45);margin:22px auto 0}'
+    + '@media (max-width:760px){.wx-karte .wx-kugel{width:104px;margin-left:-52px}}'
     // Auf schmalen Unterseiten (weißes Menü) läuft der Schmuck im Textfluss
     // mit, damit die Kugel keine Überschrift verdeckt.
     + '.wx-deko.wx-fluss{position:static;width:124px;margin:0 14px 2px auto}'
@@ -75,35 +82,64 @@
     // Gruß weiß, auf den hellen Unterseiten dunkelrot.
     var aufFoto = header && getComputedStyle(header).position === 'fixed';
 
-    // Kugel mit Gruß rechts oben
+    // Bildschirmfüllende Grußkarte: erscheint beim Öffnen, verschwindet nach
+    // ein paar Sekunden von selbst (oder per Klick) – einmal je Besuch
+    var testlauf = /(\?|&)weihnachten=an(&|$)/.test(location.search);
+    var schonGesehen = false;
+    try { schonGesehen = sessionStorage.getItem('wx-karte') === '1'; } catch (e) {}
+    if ((testlauf || !schonGesehen) && !document.querySelector('.wx-karte')) {
+      try { sessionStorage.setItem('wx-karte', '1'); } catch (e) {}
+      var karte = document.createElement('div');
+      karte.className = 'wx-karte';
+      karte.setAttribute('aria-hidden', 'true');
+      karte.innerHTML =
+        '<img class="wx-kugel" src="/assets/weihnachten/kugel.png" alt="">'
+        + '<div class="wx-karte-text">'
+        + '<i>Lerne mit Anna</i>'
+        + '<b>w\u00fcnscht euch frohe Weihnachten</b>'
+        + '<span>und ein gutes neues Jahr</span>'
+        + '<div class="wx-karte-linie"></div></div>';
+      if (!ruhig) {
+        // etwas Schnee auch auf der Karte selbst
+        for (var fl = 0; fl < 18; fl++) {
+          var kf = document.createElement('span');
+          kf.className = 'wx-flocke ' + (fl % 3 === 0 ? 'wx-nah' : fl % 3 === 1 ? 'wx-mittel' : 'wx-fern');
+          var kg = 3 + Math.random() * 7;
+          kf.style.width = kg + 'px';
+          kf.style.height = kg + 'px';
+          kf.style.left = (Math.random() * 100) + '%';
+          kf.style.opacity = String(0.45 + Math.random() * 0.4);
+          kf.style.animationDuration = (9 + Math.random() * 12) + 's';
+          kf.style.animationDelay = (-Math.random() * 20) + 's';
+          karte.appendChild(kf);
+        }
+      }
+      var karteWeg = function () {
+        if (!karte.parentNode) return;
+        karte.classList.remove('wx-da');
+        setTimeout(function () { if (karte.parentNode) karte.parentNode.removeChild(karte); }, 950);
+      };
+      karte.addEventListener('click', karteWeg);
+      document.body.appendChild(karte);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { karte.classList.add('wx-da'); });
+      });
+      setTimeout(karteWeg, 4300);
+    }
+
+    // Kugel rechts oben
     if (!document.querySelector('.wx-deko')) {
       var schmal = window.matchMedia('(max-width:760px)').matches;
       var imFluss = schmal && !aufFoto;
-      var hero = document.querySelector('.hero');
-      // Auf dem Handy auf der Startseite: Gruß als eigener Block unter dem
-      // Foto, sonst wäre weiße Schrift auf der weißen Karte unlesbar.
-      var grussExtern = schmal && aufFoto && hero && hero.parentNode;
-      var grussHtml =
-        '<i>Lerne mit Anna</i>'
-        + '<b>w\u00fcnscht euch frohe Weihnachten</b>'
-        + '<span>und ein gutes neues Jahr</span>';
       var deko = document.createElement('div');
       deko.className = 'wx-deko' + (imFluss ? ' wx-fluss' : '');
       deko.setAttribute('aria-hidden', 'true');
       deko.innerHTML =
-        '<img class="wx-kugel" src="/assets/weihnachten/kugel.png" alt="" onerror="this.parentNode.removeChild(this)">'
-        + (grussExtern ? '' : '<div class="wx-gruss ' + (aufFoto ? 'wx-hell' : 'wx-dunkel') + '">' + grussHtml + '</div>');
+        '<img class="wx-kugel" src="/assets/weihnachten/kugel.png" alt="" onerror="this.parentNode.removeChild(this)">';
       if (imFluss && header && header.parentNode === document.body) {
         document.body.insertBefore(deko, header.nextSibling);
       } else {
         document.body.appendChild(deko);
-      }
-      if (grussExtern) {
-        var band = document.createElement('div');
-        band.className = 'wx-gruss wx-dunkel wx-band';
-        band.setAttribute('aria-hidden', 'true');
-        band.innerHTML = grussHtml;
-        hero.parentNode.insertBefore(band, hero.nextSibling);
       }
     }
 
