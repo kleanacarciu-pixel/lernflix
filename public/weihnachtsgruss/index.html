@@ -8,16 +8,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ein Weihnachtsgruß von Lerne mit Anna">
 <meta property="og:description" content="Tippe auf die Karte, um sie zu öffnen.">
-<meta property="og:url" content="https://lernflix.lernemitanna.de/weihnachtsgruss/index.html">
+<meta property="og:url" content="https://lernflix.lernemitanna.de/weihnachtsgruss">
 <meta property="og:image" content="https://lernflix.lernemitanna.de/weihnachtsgruss/vorschau.jpg">
 <meta property="og:image:width" content="900">
 <meta property="og:image:height" content="472">
 <style>
-@font-face{font-family:"Great Vibes";font-display:swap;src:url(great-vibes-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(cormorant-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:600;font-display:swap;src:url(cormorant-garamond-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(cormorant-garamond-latin-500-italic.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-display:swap;src:url(cormorant-garamond-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:"Great Vibes";font-display:swap;src:url(/weihnachtsgruss/great-vibes-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(/weihnachtsgruss/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-display:swap;src:url(/weihnachtsgruss/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(/weihnachtsgruss/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-display:swap;src:url(/weihnachtsgruss/cormorant-garamond-latin-600-italic.woff2) format("woff2")}
 </style>
 <style>
 /* Eine Welt: das Foto des Winterdorfs. Eine Klappkarte in der Mitte, innen cremefarbenes Papier mit dem Gruß in dunkler Tinte. */
@@ -37,7 +37,7 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
 
 <style>
 .room{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px 18px 16px;overflow:hidden}
-.room::before{content:"";position:absolute;inset:0;background:url(bg.jpg) 50% 100%/cover;filter:brightness(.95) saturate(1.15)}
+.room::before{content:"";position:absolute;inset:0;background:url(/weihnachtsgruss/bg.jpg) 50% 100%/cover;filter:brightness(.95) saturate(1.15)}
 .room::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 100%,rgba(255,170,80,.16),rgba(255,170,80,0) 70%)}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 </style>
@@ -71,7 +71,7 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
   .brand{font-weight:600;letter-spacing:.34em;text-transform:uppercase;font-size:max(.62rem,2.9cqw);color:var(--gold);margin-bottom:3cqw}
   .ct{font-family:var(--script);color:var(--gold);font-size:15cqw;line-height:1.1;padding:.15em .1em 0;text-shadow:0 1px 2px rgba(0,0,0,.7)}
   .cf{font-style:italic;font-weight:600;font-size:6.2cqw;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-  .back{transform:rotateY(180deg);background:#0b1430 url(bg.jpg) 14% 80%/235% auto no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  .back{transform:rotateY(180deg);background:#0b1430 url(/weihnachtsgruss/bg.jpg) 14% 80%/235% auto no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
     gap:2.5cqw;padding:0 8cqw 9cqw;text-align:center;color:var(--gold)}
   .back::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,30,.25),rgba(5,10,30,0) 30%,rgba(5,10,30,0) 52%,rgba(5,10,30,.82) 88%)}
   .back::after{content:"";position:absolute;inset:9px;border:2px solid rgba(214,176,96,.85);border-radius:2px}
@@ -118,9 +118,9 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
     </section>
     <button class="cover" id="open" type="button" aria-label="Weihnachtskarte öffnen">
       <span class="face front">
-        <img src="bg.jpg" alt="">
+        <img src="/weihnachtsgruss/bg.jpg" alt="">
         <span class="tw" style="left:9%;top:31%"></span><span class="tw" style="left:84%;top:27%;--d:.9s"></span><span class="tw" style="left:14%;top:5%;--d:1.6s"></span><span class="tw" style="left:81%;top:7%;--d:.4s"></span><span class="tw" style="left:70%;top:38%;--d:2s"></span><span class="tw" style="left:27%;top:41%;--d:1.2s"></span>
-        <span class="ftext"><img class="logo" src="logo-gold.png" alt=""><span class="brand">Lerne mit Anna</span><span class="ct">Weihnachtsgruß</span><span class="cf" id="openTitle">für euch</span></span>
+        <span class="ftext"><img class="logo" src="/weihnachtsgruss/logo-gold.png" alt=""><span class="brand">Lerne mit Anna</span><span class="ct">Weihnachtsgruß</span><span class="cf" id="openTitle">für euch</span></span>
       </span>
       <span class="face back"><span class="say">Schön, dass es euch gibt</span><span class="by">Lerne mit Anna</span></span>
     </button>
@@ -146,17 +146,22 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
     </div>
   </div>
 </main>
+<audio id="music" src="/weihnachtsgruss/musik.mp3" preload="auto"></audio>
 
 <script>
 (function(){
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Persönliche Karte: Name hinter # im Link, z. B. ...#Noah oder ...#Familie-Loth */
+  /* Persönliche Karte: Name hinter # im Link, z. B. ...#Noah oder ...#Familie-Loth
+     (Bindestrich oder Unterstrich = Leerzeichen, doppelter Bindestrich = echter Bindestrich) */
   try{
-    var raw = decodeURIComponent(location.hash.slice(1));
-    if(/^[A-Za-z0-9-]{1,30}$/.test(raw)){
-      var name = raw.replace(/-/g,' ');
-      document.getElementById('openTitle').textContent = 'für ' + name;
-      var f = document.getElementById('forLine'); f.textContent = 'Für ' + name; f.hidden = false;
+    var raw = decodeURIComponent(location.hash.slice(1)), okName;
+    try{ okName = new RegExp('^[\\p{L}\\p{N}_-]{1,40}$','u'); }catch(e){ okName = /^[A-Za-z0-9_-]{1,40}$/; }
+    if(okName.test(raw)){
+      var name = raw.replace(/--/g,'\u0001').replace(/[-_]/g,' ').replace(/\u0001/g,'-').replace(/^\s+|\s+$/g,'');
+      if(name){
+        document.getElementById('openTitle').textContent = 'für ' + name;
+        var f = document.getElementById('forLine'); f.textContent = 'Für ' + name; f.hidden = false;
+      }
     }
   }catch(e){}
 
@@ -244,7 +249,7 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+.11);
     n.connect(hp); hp.connect(g); g.connect(master); n.start(t); n.stop(t+.13);
   }
-  function play(){
+  function synthPlay(){
     try{
       if(!ctx){
         var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -274,26 +279,62 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
       endsAt=t+1.5;
     }catch(e){}
   }
-  function stop(){ if(ctx){try{ctx.close();}catch(e){} ctx=null; master=null; endsAt=0;} }
+  function synthStop(){ if(ctx){try{ctx.close();}catch(e){} ctx=null; master=null; endsAt=0;} }
 
-  var musicBtn=document.getElementById('musicBtn');
+  /* Musik: zuerst die Aufnahme musik.mp3 (ein <audio> spielt auch, wenn das iPhone auf lautlos steht),
+     nur wenn die Datei nicht lädt, das Glockenspiel aus dem Code oben. */
+  var musicBtn=document.getElementById('musicBtn'), music=document.getElementById('music');
+  var useFile=!!(music && music.canPlayType && music.canPlayType('audio/mpeg'));
+  if(music){
+    music.addEventListener('error',function(){ useFile=false; });
+    music.addEventListener('ended',function(){ musicBtn.textContent='Musik an'; });
+  }
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  function startMusic(fromStart){
+    muted=false; musicBtn.textContent='Musik aus';
+    if(useFile){
+      try{ if(fromStart) music.currentTime=0; }catch(e){}
+      try{
+        music.muted=false;
+        var p=music.play();
+        if(p && p.catch) p.catch(function(err){
+          if(err && err.name==='NotSupportedError' && document.body.classList.contains('open')){ useFile=false; synthStop(); synthPlay(); }
+        });
+        return;
+      }catch(e){ useFile=false; }
+    }
+    synthStop(); synthPlay();
+  }
+  function stopMusic(){
+    if(music){ try{ music.pause(); }catch(e){} try{ music.currentTime=0; }catch(e){} }
+    synthStop();
+  }
   document.getElementById('open').addEventListener('click',function(){
     if(document.body.classList.contains('open')) return;
     document.body.classList.add('open'); target = reduced ? 90 : 140; txt.scrollTop = 0;
-    stop(); muted=false; musicBtn.textContent='Musik aus'; play();
+    stopMusic(); startMusic(true);
     if(reduced) draw();
   });
   document.getElementById('againBtn').addEventListener('click',function(){
-    stop(); document.body.classList.remove('open'); target = 55;
+    stopMusic(); document.body.classList.remove('open'); target = 55;
   });
   musicBtn.addEventListener('click',function(){
-    if(ctx && ctx.currentTime<endsAt){
+    if(useFile){
+      if(music.paused || music.ended){ startMusic(music.ended); }
+      else{ muted=!muted; music.muted=muted; musicBtn.textContent=muted?'Musik an':'Musik aus'; }
+    }else if(ctx && ctx.currentTime<endsAt){
       muted=!muted;
       try{master.gain.setTargetAtTime(muted?0:.8,ctx.currentTime,.05);}catch(e){}
       musicBtn.textContent=muted?'Musik an':'Musik aus';
     }else{
-      stop(); muted=false; play(); musicBtn.textContent='Musik aus';
+      startMusic(true);
     }
+  });
+  /* Verlässt jemand die Seite, schweigt die Musik */
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden) return;
+    if(useFile){ if(music && !music.paused){ music.pause(); musicBtn.textContent='Musik an'; } }
+    else if(ctx){ synthStop(); musicBtn.textContent='Musik an'; }
   });
 })();
 </script>
