@@ -24,33 +24,41 @@
 
   var css = ''
     // Kugel samt Gruß, rechts oben an der Seite
-    + '.wx-deko{position:absolute;top:0;right:34px;width:190px;z-index:50;'
+    + '.wx-deko{position:absolute;top:0;right:34px;width:210px;z-index:50;'
     + 'pointer-events:none;text-align:center}'
     + '.wx-kugel{display:block;width:170px;margin:0 auto;'
     + 'filter:drop-shadow(0 16px 22px rgba(20,20,20,.25));transform-origin:50% 0}'
     + (ruhig ? '' : '.wx-kugel{animation:wx-pendeln 3.6s ease-in-out infinite}'
       + '@keyframes wx-pendeln{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}')
-    + '.wx-gruss{margin-top:12px;font-family:"Playfair Display",Georgia,serif;line-height:1.3}'
-    + '.wx-gruss i{display:block;font-size:13px;font-style:normal;'
-    + 'letter-spacing:.14em;text-transform:uppercase;opacity:.85}'
-    + '.wx-gruss b{display:block;font-size:21px;font-weight:700;margin-top:4px}'
-    + '.wx-gruss span{display:block;font-size:16px;font-style:italic;margin-top:2px}'
-    + '.wx-hell{color:#fff;text-shadow:0 2px 12px rgba(10,14,18,.6)}'
-    + '.wx-dunkel{color:#9f2f3c;text-shadow:0 1px 0 rgba(255,255,255,.6)}'
-    + '.wx-band{padding:20px 16px 2px;text-align:center}'
+    + '.wx-gruss{display:inline-block;box-sizing:border-box;max-width:100%;'
+    + 'margin-top:12px;padding:13px 18px 14px;'
+    + 'font-family:"Playfair Display",Georgia,serif;line-height:1.3;color:#8f2b37;'
+    + 'background:rgba(255,253,248,.92);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);'
+    + 'border:1px solid rgba(159,47,60,.16);border-radius:14px;'
+    + 'box-shadow:0 10px 30px rgba(15,17,20,.14)}'
+    + '.wx-gruss i{display:block;font-size:12px;font-style:normal;'
+    + 'letter-spacing:.16em;text-transform:uppercase;opacity:.8}'
+    + '.wx-gruss b{display:block;font-size:19px;font-weight:700;margin-top:4px}'
+    + '.wx-gruss span{display:block;font-size:15px;font-style:italic;margin-top:2px}'
+    + '.wx-band{margin:18px auto 4px;text-align:center}'
     + '@media (max-width:760px){'
     + '.wx-deko{right:8px;width:120px}'
     + '.wx-kugel{width:94px}'
-    + '.wx-gruss i{font-size:11px}.wx-gruss b{font-size:17px}.wx-gruss span{font-size:13px}}'
+    + '.wx-gruss i{font-size:10px}.wx-gruss b{font-size:15px}.wx-gruss span{font-size:12px}}'
     // Auf schmalen Unterseiten (weißes Menü) läuft der Schmuck im Textfluss
     // mit, damit die Kugel keine Überschrift verdeckt.
     + '.wx-deko.wx-fluss{position:static;width:124px;margin:0 14px 2px auto}'
     + '.wx-fluss .wx-kugel{width:92px}'
+    // Kleine Kugeln an den Abschnitten weiter unten
+    + '.wx-mini{position:absolute;top:0;width:62px;z-index:3;pointer-events:none;'
+    + 'transform-origin:50% 0;filter:drop-shadow(0 8px 12px rgba(20,20,20,.18))}'
+    + (ruhig ? '' : '.wx-mini{animation:wx-pendeln 5.2s ease-in-out infinite}')
+    + '@media (max-width:760px){.wx-mini{width:44px}}'
     // Mütze auf dem Logo
     + '.logo{position:relative}'
-    + '.wx-muetze{position:absolute;top:-16px;left:13px;width:28px;'
-    + 'transform:rotate(-4deg);pointer-events:none;z-index:2;'
-    + 'filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}'
+    + '.wx-muetze{position:absolute;top:-9px;right:-8px;width:23px;'
+    + 'transform:rotate(17deg);pointer-events:none;z-index:2;'
+    + 'filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}'
     // Schnee in drei Ebenen
     + '.wx-schnee{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}'
     + '.wx-flocke{position:absolute;top:-6vh;border-radius:50%;'
@@ -111,6 +119,36 @@
       muetze.alt = '';
       muetze.onerror = function () { if (muetze.parentNode) muetze.parentNode.removeChild(muetze); };
       logo.appendChild(muetze);
+    }
+
+    // Kleine Kugeln an den weiteren Abschnitten, abwechselnd links und rechts,
+    // damit jede Seite bis unten weihnachtlich wirkt
+    if (!document.querySelector('.wx-mini')) {
+      var abschnitte = document.querySelectorAll('section');
+      var eng = window.matchMedia('(max-width:760px)').matches;
+      var platz = 0;
+      for (var s = 1; s < abschnitte.length; s++) {
+        var teil = abschnitte[s];
+        if (teil.offsetHeight < 260) continue;
+        if (getComputedStyle(teil).position === 'static') teil.style.position = 'relative';
+        var mini = document.createElement('img');
+        mini.className = 'wx-mini';
+        mini.src = '/assets/weihnachten/kugel.png';
+        mini.alt = '';
+        mini.setAttribute('aria-hidden', 'true');
+        mini.onerror = (function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; })(mini);
+        if (platz % 2 === 0) { mini.style.left = '6%'; } else { mini.style.right = '6%'; }
+        mini.style.width = ((eng ? 28 : 54) + (platz % 3) * (eng ? 3 : 9)) + 'px';
+        if (eng) {
+          // Auf dem Handy etwas Luft schaffen, damit die Kugel keine
+          // Überschrift berührt
+          var polster = parseFloat(getComputedStyle(teil).paddingTop) || 0;
+          if (polster < 92) teil.style.paddingTop = (polster + 48) + 'px';
+        }
+        mini.style.animationDelay = (-platz * 1.3) + 's';
+        teil.appendChild(mini);
+        platz++;
+      }
     }
 
     // Schneefall in drei Ebenen
