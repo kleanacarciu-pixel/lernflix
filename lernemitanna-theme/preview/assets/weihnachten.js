@@ -35,15 +35,19 @@
     + '.wx-deko{right:8px;width:120px}'
     + '.wx-kugel{width:94px}}'
     // Bildschirmfüllende Grußkarte beim Öffnen der Seite
-    + '.wx-karte{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;'
-    + 'justify-content:center;box-sizing:border-box;padding:30px 22px;text-align:center;'
+    + '.wx-karte{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;'
+    + 'align-items:center;box-sizing:border-box;padding:0 22px 20px;text-align:center;'
     + 'overflow:hidden;cursor:pointer;'
     + 'background:linear-gradient(170deg,#fbf8f2,#f4ecdf 55%,#ece0cd);'
     + 'opacity:0;transition:opacity .9s ease}'
     + '.wx-karte.wx-da{opacity:1}'
-    + '.wx-karte .wx-kugel{position:absolute;top:0;left:50%;width:150px;margin-left:-75px}'
+    // Kugel oben im Textfluss, Gruß mittig im Raum darunter – so können
+    // sich die beiden nie überdecken, auch nicht auf kleinen Bildschirmen.
+    + '.wx-karte .wx-kugel{flex:0 0 auto;width:auto;height:min(30vh,320px);margin:0 auto}'
+    + '.wx-karte-mitte{flex:1 1 auto;min-height:0;width:100%;display:flex;'
+    + 'align-items:center;justify-content:center}'
     + '.wx-karte-text{position:relative;font-family:"Playfair Display",Georgia,serif;'
-    + 'color:#8f2b37;max-width:680px;margin-top:10vh}'
+    + 'color:#8f2b37;max-width:680px}'
     + '.wx-karte-text i{display:block;font-size:15px;font-style:normal;'
     + 'letter-spacing:.22em;text-transform:uppercase;opacity:.8}'
     + '.wx-karte-text b{display:block;font-weight:700;font-size:clamp(30px,6vw,48px);'
@@ -51,7 +55,13 @@
     + '.wx-karte-text span{display:block;font-style:italic;'
     + 'font-size:clamp(19px,3.4vw,28px);margin-top:10px}'
     + '.wx-karte-linie{width:74px;height:1px;background:rgba(159,47,60,.45);margin:22px auto 0}'
-    + '@media (max-width:760px){.wx-karte .wx-kugel{width:104px;margin-left:-52px}}'
+    + '@media (max-width:760px){.wx-karte .wx-kugel{height:min(26vh,230px)}}'
+    + '@media (max-height:620px){'
+    + '.wx-karte .wx-kugel{height:22vh}'
+    + '.wx-karte-text i{font-size:12px}'
+    + '.wx-karte-text b{font-size:clamp(22px,4.6vw,32px);margin-top:8px}'
+    + '.wx-karte-text span{font-size:clamp(15px,2.8vw,20px);margin-top:6px}'
+    + '.wx-karte-linie{margin-top:12px}}'
     // Auf schmalen Unterseiten (weißes Menü) läuft der Schmuck im Textfluss
     // mit, damit die Kugel keine Überschrift verdeckt.
     + '.wx-deko.wx-fluss{position:static;width:124px;margin:0 14px 2px auto}'
@@ -94,11 +104,11 @@
       karte.setAttribute('aria-hidden', 'true');
       karte.innerHTML =
         '<img class="wx-kugel" src="/assets/weihnachten/kugel.png" alt="">'
-        + '<div class="wx-karte-text">'
+        + '<div class="wx-karte-mitte"><div class="wx-karte-text">'
         + '<i>Lerne mit Anna</i>'
         + '<b>w\u00fcnscht euch frohe Weihnachten</b>'
         + '<span>und ein gutes neues Jahr</span>'
-        + '<div class="wx-karte-linie"></div></div>';
+        + '<div class="wx-karte-linie"></div></div></div>';
       if (!ruhig) {
         // etwas Schnee auch auf der Karte selbst
         for (var fl = 0; fl < 18; fl++) {
