@@ -565,7 +565,7 @@ export async function POST(req: Request): Promise<Response> {
       const sid = isAdmin && typeof body.studentId === "string" && body.studentId
         ? String(body.studentId) : user.id;
       const { data, error } = await service()
-        .from("appointments").select("slot_date,hour,kind,credited,counted,note,status")
+        .from("appointments").select("slot_date,hour,kind,credited,counted,note,status,abrechnung_id")
         .eq("student_id", sid).order("slot_date", { ascending: false }).limit(300);
       if (error) return bad("Verlauf ließ sich nicht laden: " + error.message);
       const eintraege = kontoVerlauf((data || []) as Parameters<typeof kontoVerlauf>[0])

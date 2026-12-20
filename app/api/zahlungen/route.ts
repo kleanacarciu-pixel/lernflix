@@ -21,7 +21,7 @@ import { laufenderVertrag, type Vertrag } from "@/lib/vertrag";
 import { euroZuCent, centFormat } from "@/lib/vertrag-kern";
 import { plusstundenPdf, bankverbindung } from "@/lib/vertrag-dokumente";
 import {
-  ladeZahlungen, markiereOffen, markiereBezahlt, ladeVorlagen, offenePlusstunden,
+  ladeZahlungen, markiereOffen, markiereBezahlt, ladeVorlagen, offenePlusstunden, abgerechnetePlusstunden,
   plusstundenAbrechnen, zahlungsSperreFuer, monatName, heuteIso, status,
   vorvertraglicheStunden,
   type Zahlung,
@@ -168,13 +168,16 @@ export async function POST(req: Request): Promise<Response> {
 
     case "plusstunden": {
       // Beide Listen hängen nicht voneinander ab – parallel laden.
-      const [schueler, vorvertrag] = await Promise.all([
+      const [schueler, vorvertrag, abgerechnet] = await Promise.all([
         offenePlusstunden(),
         // Gehaltene feste Termine vor dem ersten Vertragstermin – Kleana
         // übernimmt sie per Klick als Plusstunde (siehe lib/zahlung.ts).
         vorvertraglicheStunden(),
+        // Verlauf: bereits abgerechnete Stunden bleiben mit Datum sichtbar.
+        // Ein Ladefehler hier darf die offenen Stunden nicht verdecken.
+        abgerechnetePlusstunden().catch(() => []),
       ]);
-      return ok({ schueler, vorvertrag });
+      return ok({ schueler, vorvertrag, abgerechnet });
     }
 
     case "vorvertragAlsPlus": {

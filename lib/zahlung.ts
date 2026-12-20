@@ -544,6 +544,48 @@ export async function offenePlusstunden(): Promise<OffenePlusstunden[]> {
   }).sort((a, b) => b.anzahl - a.anzahl);
 }
 
+export type AbgerechnetePlusstunden = {
+  id: string; schuelerId: string; name: string;
+  /** Tag der Abrechnung (Berlin). */
+  abgerechnetAm: string;
+  anzahl: number; summeCent: number; faelligAm: string; bezahltAm: string | null;
+  /** Die einzelnen Stunden mit Datum – bleiben als Verlauf sichtbar. */
+  termine: { datum: string; dauerMin: number }[];
+};
+
+/**
+ * Bereits abgerechnete Plusstunden, neueste zuerst. Kleana (Dez. 2026): nach
+ * dem Abrechnen verschwanden die Daten der Stunden aus der Liste – sie sollen
+ * als Verlauf stehen bleiben.
+ */
+export async function abgerechnetePlusstunden(limit = 50): Promise<AbgerechnetePlusstunden[]> {
+  const sb = service();
+  const aRes = await sb.from("plusstunden_abrechnungen")
+    .select("id,schueler_id,anzahl,summe,faellig_am,bezahlt_am,erstellt_am")
+    .order("erstellt_am", { ascending: false }).limit(limit);
+  const abr = (aRes.data || []) as { id: string; schueler_id: string; anzahl: number; summe: number; faellig_am: string; bezahlt_am: string | null; erstellt_am: string }[];
+  if (!abr.length) return [];
+  const [tRes, pRes] = await Promise.all([
+    sb.from("appointments").select("abrechnung_id,slot_date,dauer_min")
+      .in("abrechnung_id", abr.map((a) => a.id)).order("slot_date"),
+    sb.from("profiles").select("user_id,name").in("user_id", [...new Set(abr.map((a) => a.schueler_id))]),
+  ]);
+  const termine = (tRes.data || []) as { abrechnung_id: string; slot_date: string; dauer_min: number | null }[];
+  const profile = (pRes.data || []) as { user_id: string; name: string }[];
+  return abr.map((a) => ({
+    id: a.id,
+    schuelerId: a.schueler_id,
+    name: profile.find((p) => p.user_id === a.schueler_id)?.name || "Schüler/in",
+    abgerechnetAm: berlinDatum(a.erstellt_am),
+    anzahl: a.anzahl,
+    summeCent: euroZuCent(Number(a.summe)),
+    faelligAm: a.faellig_am,
+    bezahltAm: a.bezahlt_am,
+    termine: termine.filter((t) => t.abrechnung_id === a.id)
+      .map((t) => ({ datum: t.slot_date, dauerMin: Number(t.dauer_min) || 60 })),
+  }));
+}
+
 /** Offene Plusstunden eines Schülers abrechnen: Abrechnung anlegen und zuordnen. */
 export async function plusstundenAbrechnen(schuelerId: string, heute = heuteIso()): Promise<{
   ok: boolean; abrechnungId?: string; anzahl?: number; summeCent?: number;
