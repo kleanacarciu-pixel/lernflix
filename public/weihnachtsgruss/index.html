@@ -113,8 +113,9 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
         <div><h2 class="wipe" style="--d:2s;--t:2.4s">Frohe Weihnachten</h2></div>
         <div><p class="sub wipe" style="--d:4.2s;--t:1.5s">und ein glückliches neues Jahr 2027</p></div>
         <div class="orn wipe" style="--d:5s;--t:.9s" aria-hidden="true">&#10022; &#10022; &#10022;</div>
-        <p class="type" aria-hidden="true">Danke für euer Vertrauen, für jedes Lachen und jeden Aha-Moment in diesem Jahr.</p>
-        <p class="type" aria-hidden="true">Ich wünsche euch ein Weihnachtsfest voller Wärme und Kerzenschein und ein neues Jahr mit Gesundheit, Glück und vielen strahlenden Momenten.</p>
+        <!-- data-du: derselbe Satz in der du-Form, gilt bei einem Namen im Link -->
+        <p class="type" aria-hidden="true" data-du="Danke für dein Vertrauen, für jedes Lachen und jeden Aha-Moment in diesem Jahr.">Danke für euer Vertrauen, für jedes Lachen und jeden Aha-Moment in diesem Jahr.</p>
+        <p class="type" aria-hidden="true" data-du="Ich wünsche dir ein Weihnachtsfest voller Wärme und Kerzenschein und ein neues Jahr mit Gesundheit, Glück und vielen strahlenden Momenten.">Ich wünsche euch ein Weihnachtsfest voller Wärme und Kerzenschein und ein neues Jahr mit Gesundheit, Glück und vielen strahlenden Momenten.</p>
         <p class="sr" id="srText"></p>
         <p class="sign"><small class="wipe" id="signA" style="--t:.8s">Von Herzen,</small><b class="wipe" id="signB" style="--t:1.7s">Lerne mit Anna</b></p>
       </div>
@@ -125,7 +126,7 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
         <span class="tw" style="left:9%;top:31%"></span><span class="tw" style="left:84%;top:27%;--d:.9s"></span><span class="tw" style="left:14%;top:5%;--d:1.6s"></span><span class="tw" style="left:81%;top:7%;--d:.4s"></span><span class="tw" style="left:70%;top:38%;--d:2s"></span><span class="tw" style="left:27%;top:41%;--d:1.2s"></span>
         <span class="ftext"><img class="logo" src="/weihnachtsgruss/logo-gold.png" alt=""><span class="brand">Lerne mit Anna</span><span class="ct">Weihnachtsgruß</span><span class="cf" id="openTitle">für euch</span></span>
       </span>
-      <span class="face back"><span class="say">Schön, dass es euch gibt</span><span class="by">Lerne mit Anna</span></span>
+      <span class="face back"><span class="say" data-du="Schön, dass es dich gibt">Schön, dass es euch gibt</span><span class="by">Lerne mit Anna</span></span>
     </button>
   </div>
 
@@ -177,6 +178,11 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
       if(name){
         document.getElementById('openTitle').textContent = 'für ' + name;
         var f = document.getElementById('forLine'); f.textContent = 'Für ' + name; f.hidden = false;
+        /* Ein Name = eine Person: Gruß in der du-Form (dein, dir, dich).
+           "Familie …" oder "… und …" (z. B. #Familie-Loth, #Mila-und-Noah) bleibt bei euch/euer. */
+        if(!/^Familie(\s|$)|\sund\s/i.test(name)){
+          document.querySelectorAll('[data-du]').forEach(function(el){ el.textContent = el.getAttribute('data-du'); });
+        }
       }
     }
   }catch(e){}
