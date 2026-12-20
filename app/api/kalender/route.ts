@@ -261,7 +261,7 @@ export async function POST(req: Request): Promise<Response> {
       const [days, nextLesson, dates, myfixRes, meinTeams, rate, hinweisRoh] = await Promise.all([
         buildWeek(monday, role, viewerId),
         viewerId ? nextLessonFor(viewerId) : Promise.resolve(null),
-        istSchueler ? balanceDates(prof!.user_id) : Promise.resolve(null),
+        istSchueler ? balanceDates(prof!.user_id, { minus: prof!.minus_hours, plus: prof!.plus_hours, nach: prof!.makeup_credits }) : Promise.resolve(null),
         istSchueler
           ? service().from("fixed_slots").select("weekday,hour,mode,dauer_min").eq("student_id", prof!.user_id).eq("status", "aktiv").order("weekday").order("hour")
           : Promise.resolve({ data: null }),
@@ -1472,7 +1472,7 @@ export async function POST(req: Request): Promise<Response> {
       if (studsRes.error) studsRes = await sb.from("profiles").select("*").eq("role", "student").order("name");
       const studs = studsRes.data;
       const { data: fx } = await sb.from("fixed_slots").select("student_id,weekday,hour,mode,dauer_min").eq("status", "aktiv");
-      const { data: allAppts } = await sb.from("appointments").select("student_id,slot_date,hour,kind,credited,counted,note,status").order("slot_date", { ascending: false }).limit(2000);
+      const { data: allAppts } = await sb.from("appointments").select("student_id,slot_date,hour,kind,credited,counted,note,status,abrechnung_id").order("slot_date", { ascending: false }).limit(2000);
       const apptsByStudent = new Map<string, { slot_date: string; hour: number; kind: string; credited: boolean; counted: string | null; note: string | null; status: string }[]>();
       (allAppts || []).forEach((a: { student_id: string | null; slot_date: string; hour: number; kind: string; credited: boolean; counted: string | null; note: string | null; status: string }) => {
         if (!a.student_id) return;
@@ -1491,7 +1491,7 @@ export async function POST(req: Request): Promise<Response> {
         fixByStudent.set(f.student_id, arr);
       });
       const rows = (studs || []).map((p: { user_id: string; name: string; email?: string | null; minus_hours: number; plus_hours: number; makeup_credits: number; teams_link?: string | null }) => {
-        const d = groupBalanceDates(apptsByStudent.get(p.user_id) || []);
+        const d = groupBalanceDates(apptsByStudent.get(p.user_id) || [], { minus: p.minus_hours, plus: p.plus_hours, nach: p.makeup_credits });
         return {
           id: p.user_id, name: p.name, fix: (fixByStudent.get(p.user_id) || []).join(", ") || "—",
           minus: p.minus_hours, plus: p.plus_hours, nach: p.makeup_credits,
@@ -1517,7 +1517,7 @@ export async function POST(req: Request): Promise<Response> {
       const studs = studsRes.data || [];
       const [fxRes, allApptsRes] = await Promise.all([
         sb.from("fixed_slots").select("student_id,weekday,hour,mode,dauer_min").eq("status", "aktiv"),
-        sb.from("appointments").select("student_id,slot_date,hour,kind,credited,counted,note,status").order("slot_date", { ascending: false }).limit(5000),
+        sb.from("appointments").select("student_id,slot_date,hour,kind,credited,counted,note,status,abrechnung_id").order("slot_date", { ascending: false }).limit(5000),
       ]);
       const apptsByStudent = new Map<string, { slot_date: string; hour: number; kind: string; credited: boolean; counted: string | null; note: string | null; status: string }[]>();
       (allApptsRes.data || []).forEach((a: { student_id: string | null; slot_date: string; hour: number; kind: string; credited: boolean; counted: string | null; note: string | null; status: string }) => {
@@ -1533,7 +1533,7 @@ export async function POST(req: Request): Promise<Response> {
       const zelle = (v: string) => `"${v.replace(/"/g, '""')}"`;
       const zeilen = [["Schüler", "Fester Wochentermin", "Minus-Stunden offen", "Plus-Stunden", "Nachhol-Guthaben offen", "Minus-Termine (Absagen)", "Plus-Termine", "Nachhol-Termine (Kleana-Absagen)"].map(zelle).join(",")];
       (studs as { user_id: string; name: string; minus_hours: number; plus_hours: number; makeup_credits: number }[]).forEach((p) => {
-        const d = groupBalanceDates(apptsByStudent.get(p.user_id) || []);
+        const d = groupBalanceDates(apptsByStudent.get(p.user_id) || [], { minus: p.minus_hours, plus: p.plus_hours, nach: p.makeup_credits });
         zeilen.push([
           p.name, fixByStudent.get(p.user_id) || "kein fester Termin",
           String(p.minus_hours), String(p.plus_hours), String(p.makeup_credits),
