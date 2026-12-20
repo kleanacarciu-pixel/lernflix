@@ -56,11 +56,6 @@
     + '@media (max-width:760px){.wx-mini{width:44px}}'
     // Mütze auf dem Logo
     + '.logo{position:relative}'
-    // width/height mit !important, weil die Seiten ".logo img{height:56px}"
-    // setzen und die Mütze sonst in die Länge gezogen wird
-    + '.wx-muetze{position:absolute;top:-10px;right:7px;width:27px!important;'
-    + 'height:auto!important;transform:rotate(12deg);pointer-events:none;z-index:2;'
-    + 'filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}'
     // Schnee in drei Ebenen
     + '.wx-schnee{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}'
     + '.wx-flocke{position:absolute;top:-6vh;border-radius:50%;'
@@ -112,15 +107,34 @@
       }
     }
 
-    // Mütze auf dem Logo
-    var logo = document.querySelector('.logo');
-    if (logo && !logo.querySelector('.wx-muetze')) {
-      var muetze = document.createElement('img');
-      muetze.className = 'wx-muetze';
-      muetze.src = '/assets/weihnachten/muetze.png';
-      muetze.alt = '';
-      muetze.onerror = function () { if (muetze.parentNode) muetze.parentNode.removeChild(muetze); };
-      logo.appendChild(muetze);
+    // Festtags-Logo: die Mütze ist direkt in die Logo-Bilder montiert.
+    // Auf der Startseite wechselt das Logo mit der Menüfarbe (durchsichtig =
+    // weiße Fassung, weiß/"solid" = dunkle Fassung); Unterseiten sind dunkel.
+    var logoBild = document.querySelector('.logo img');
+    if (logoBild && logoBild.src.indexOf('/assets/weihnachten/') === -1) {
+      var logoAlt = { src: logoBild.src, filter: logoBild.style.filter };
+      logoBild.onerror = function () {
+        logoBild.onerror = null;
+        logoBild.src = logoAlt.src;
+        logoBild.style.filter = logoAlt.filter;
+      };
+      if (aufFoto) {
+        var logoSetzen = function () {
+          if (header.classList.contains('solid')) {
+            logoBild.src = '/assets/weihnachten/logo-dunkel.png';
+            logoBild.style.filter = 'none';
+          } else {
+            logoBild.src = '/assets/weihnachten/logo-hell.png';
+            logoBild.style.filter = 'drop-shadow(0 1px 3px rgba(0,0,0,.5))';
+          }
+        };
+        logoSetzen();
+        if (window.MutationObserver) {
+          new MutationObserver(logoSetzen).observe(header, { attributes: true, attributeFilter: ['class'] });
+        }
+      } else {
+        logoBild.src = '/assets/weihnachten/logo-dunkel.png';
+      }
     }
 
     // Kleine Kugeln an den weiteren Abschnitten, abwechselnd links und rechts,
