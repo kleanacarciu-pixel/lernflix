@@ -62,8 +62,8 @@
     + 'filter:drop-shadow(0 4px 6px rgba(26,26,26,.22))}'
     + (ruhig ? '' : '.wx-hammer{animation:wx-haemmern 1.1s ease-in-out infinite;transform-origin:8px 26px}'
       + '@keyframes wx-haemmern{0%,100%{transform:rotate(0)}45%{transform:rotate(-38deg)}60%{transform:rotate(6deg)}}')
-    + '.wx-muetze{position:absolute;top:-8px;left:-8px;width:26px;height:26px;'
-    + 'transform:rotate(-18deg);pointer-events:none}'
+    + '.wx-muetze{position:absolute;top:-17px;left:-13px;width:46px;height:46px;'
+    + 'transform:rotate(-14deg);pointer-events:none;z-index:2}'
     + '.logo{position:relative}'
     + '.wx-haube{position:absolute;top:-11px;left:0;right:0;height:26px;'
     + 'pointer-events:none;overflow:visible}';
@@ -114,11 +114,12 @@
       var tp = punktAufBogen(x0, x1, tiefe, oben, 0.5);
       var hell = g % 2 === 0;
       var kf = hell ? '#c9414f' : '#9f2f3c', kh = hell ? '#e2848e' : '#c96a74';
-      s += '<line x1="' + tp.x + '" y1="' + (tp.y + 2) + '" x2="' + tp.x + '" y2="' + (tp.y + 10) + '" stroke="#6e2730" stroke-width="1.2"/>'
-        + '<rect x="' + (tp.x - 2.6) + '" y="' + (tp.y + 9) + '" width="5.2" height="4.4" rx="1.4" fill="#6e2730"/>'
-        + '<circle cx="' + tp.x + '" cy="' + (tp.y + 21) + '" r="8.4" fill="' + kf + '"/>'
-        + '<path d="M' + (tp.x - 6) + ' ' + (tp.y + 18) + ' Q' + tp.x + ' ' + (tp.y + 14) + ',' + (tp.x + 6) + ' ' + (tp.y + 18) + '" fill="none" stroke="' + kh + '" stroke-width="1.6" opacity=".9"/>'
-        + '<circle cx="' + (tp.x - 2.8) + '" cy="' + (tp.y + 18) + '" r="2" fill="rgba(255,255,255,.85)"/>';
+      s += '<line x1="' + tp.x + '" y1="' + (tp.y + 2) + '" x2="' + tp.x + '" y2="' + (tp.y + 12) + '" stroke="#6e2730" stroke-width="1.6"/>'
+        + '<rect x="' + (tp.x - 3.6) + '" y="' + (tp.y + 11) + '" width="7.2" height="6" rx="1.8" fill="#6e2730"/>'
+        + '<circle cx="' + tp.x + '" cy="' + (tp.y + 31) + '" r="15" fill="' + kf + '"/>'
+        + '<path d="M' + (tp.x - 10.5) + ' ' + (tp.y + 25.5) + ' Q' + tp.x + ' ' + (tp.y + 18.5) + ',' + (tp.x + 10.5) + ' ' + (tp.y + 25.5) + '" fill="none" stroke="' + kh + '" stroke-width="2.4" opacity=".9"/>'
+        + '<path d="M' + (tp.x - 11) + ' ' + (tp.y + 35) + ' Q' + tp.x + ' ' + (tp.y + 41) + ',' + (tp.x + 11) + ' ' + (tp.y + 35) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>'
+        + '<circle cx="' + (tp.x - 5) + '" cy="' + (tp.y + 25) + '" r="3.4" fill="rgba(255,255,255,.85)"/>';
       // Beeren und warme Lichter links und rechts der Kugel
       [0.22, 0.78].forEach(function (tt, idx) {
         var q = punktAufBogen(x0, x1, tiefe, oben, tt);
@@ -149,9 +150,10 @@
       + '<rect x="70" y="38" width="10" height="7" rx="2" fill="#6e2730"/>'
       + '<circle cx="75" cy="88" r="46" fill="#fffdf7" stroke="#b23a48" stroke-width="3"/>'
       + '<circle cx="75" cy="88" r="40" fill="none" stroke="rgba(178,58,72,.3)" stroke-width="1.2"/>'
-      + '<text x="75" y="82" text-anchor="middle" font-family="Caveat,cursive" font-size="21" fill="#b23a48" font-weight="700">Frohe</text>'
-      + '<text x="75" y="103" text-anchor="middle" font-family="Caveat,cursive" font-size="21" fill="#b23a48" font-weight="700">Weihnachten!</text>'
-      + '<path d="M60 112 Q75 120 90 112" fill="none" stroke="#b23a48" stroke-width="1.4" opacity=".7"/>'
+      + '<text x="75" y="76" text-anchor="middle" font-family="Caveat,cursive" font-size="20" fill="#b23a48" font-weight="700">Frohe</text>'
+      + '<text x="75" y="95" text-anchor="middle" font-family="Caveat,cursive" font-size="20" fill="#b23a48" font-weight="700">Weihnachten!</text>'
+      + '<text x="75" y="112" text-anchor="middle" font-family="Caveat,cursive" font-size="14.5" fill="#9f2f3c">w\u00fcnscht eure Kleana</text>'
+      
       + '<path d="M75 52 l2.2 4.6 5 .6-3.7 3.4.9 4.9-4.4-2.4-4.4 2.4.9-4.9-3.7-3.4 5-.6z" fill="#b23a48" opacity=".9"/>'
       + '</g></svg>';
   }
@@ -306,10 +308,13 @@
     if (logo && !logo.querySelector('.wx-muetze')) {
       var muetze = document.createElement('span');
       muetze.className = 'wx-muetze';
-      muetze.innerHTML = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">'
-        + '<path d="M13 42 C14 26 24 14 38 12 C47 11 53 16 54 22 C46 18 40 22 37 28 C33 34 31 38 30 42 Z" fill="#b23a48"/>'
-        + '<rect x="9" y="40" width="26" height="8" rx="4" fill="#fff"/>'
-        + '<circle cx="54" cy="21" r="5" fill="#fff"/></svg>';
+      muetze.innerHTML = '<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">'
+        + '<path d="M10 42 C10 22 24 10 40 10 C52 10 58 18 58 26 C50 20 42 23 38 30 C34 37 32 40 31 44 Z" fill="#c9414f"/>'
+        + '<path d="M14 40 C18 28 26 18 40 15 C32 20 26 30 24 42 Z" fill="rgba(255,255,255,.18)"/>'
+        + '<rect x="6" y="40" width="30" height="9.5" rx="4.75" fill="#fff"/>'
+        + '<rect x="6" y="40" width="30" height="9.5" rx="4.75" fill="none" stroke="rgba(0,0,0,.06)"/>'
+        + '<circle cx="58" cy="25" r="6.5" fill="#fff"/>'
+        + '<circle cx="56.4" cy="23.4" r="2" fill="rgba(0,0,0,.05)"/></svg>';
       logo.appendChild(muetze);
     }
 
