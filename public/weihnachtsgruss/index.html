@@ -51,6 +51,9 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
     perspective:2000px;transform:rotate(-1.6deg);transition:transform 1.6s cubic-bezier(.5,0,.2,1)}
   body.open .card{transform:none}
   @media (min-aspect-ratio:11/10){body.open .card{transform:translateX(50%)}}
+  /* Beide Seiten der offenen Karte: Umschlag links, Gruß rechts, zusammen in der Mitte.
+     Passen sie nicht nebeneinander (Handy hoch), wird die Karte verkleinert (--spread, siehe Skript). */
+  body.open.spread .card{transform:scale(var(--spread,1)) translateX(50%)}
   .inside{position:absolute;inset:0;border-radius:4px;overflow:hidden;container-type:inline-size;
     background:radial-gradient(90% 40% at 50% 0,rgba(214,168,74,.2),rgba(214,168,74,0)),radial-gradient(90% 35% at 50% 100%,rgba(176,30,46,.1),rgba(176,30,46,0)),linear-gradient(100deg,#f1e8d2,#fdf9ee 16%,#f9f2e1);color:#20232b;
     box-shadow:0 30px 60px -20px rgba(0,0,0,.85),0 2px 0 #cfc6b2,0 3px 0 #8d8676}
@@ -331,14 +334,34 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
     if(music){ try{ music.pause(); }catch(e){} try{ music.currentTime=0; }catch(e){} }
     synthStop();
   }
+  /* Beide Seiten zeigen: Offen ist die Karte doppelt so breit. Auf dem Handy (hoch) passt das nur verkleinert,
+     dann ist der Gruß zum Lesen zu klein. Ablauf dort: beim Aufklappen beide Seiten, zum Lesen auf den Gruß zoomen,
+     am Ende wieder die ganze Karte. Antippen wechselt jederzeit zwischen beiden Ansichten. */
+  var card = document.getElementById('card'), body = document.body, zoomTimers = [];
+  function spreadScale(){ return Math.min(1, (innerWidth - 28) / (2.02 * card.offsetWidth)); }
+  function setSpread(){ card.style.setProperty('--spread', spreadScale().toFixed(3)); }
+  function clearZoom(){ zoomTimers.forEach(clearTimeout); zoomTimers = []; }
+  setSpread(); addEventListener('resize', setSpread);
+  document.querySelector('.room').addEventListener('click',function(e){
+    if(!body.classList.contains('open') || e.target.closest('#open, .bar') || spreadScale() > .999) return;
+    clearZoom(); body.classList.toggle('spread');
+  });
+
   document.getElementById('open').addEventListener('click',function(){
-    if(document.body.classList.contains('open')) return;
-    document.body.classList.add('open'); target = reduced ? 90 : 140; txt.scrollTop = 0;
+    if(body.classList.contains('open')) return;
+    var small = spreadScale() < .8;
+    clearZoom(); setSpread(); body.classList.toggle('spread', !(reduced && small));
+    if(small && !reduced){
+      zoomTimers.push(setTimeout(function(){ body.classList.remove('spread'); }, 4600));
+      zoomTimers.push(setTimeout(function(){ body.classList.add('spread'); }, (d + 5.5) * 1000));
+    }
+    body.classList.add('open'); target = reduced ? 90 : 140; txt.scrollTop = 0;
     stopMusic(); startMusic(true);
     if(reduced) draw();
   });
   document.getElementById('againBtn').addEventListener('click',function(){
-    stopMusic(); document.body.classList.remove('open'); target = 55;
+    clearZoom(); body.classList.remove('spread');
+    stopMusic(); body.classList.remove('open'); target = 55;
   });
   musicBtn.addEventListener('click',function(){
     if(useFile){
