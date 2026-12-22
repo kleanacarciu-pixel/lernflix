@@ -82,6 +82,11 @@ body{background:var(--night);color:var(--snow);font-family:var(--body);overflow:
   .logo{display:block;height:auto}
   .front .ftext .logo{position:static;width:27cqw;height:auto;margin-bottom:1cqw}
   body.open .cover{transform:rotateY(-172deg);pointer-events:none}
+  /* Safari (iPhone, Mac) zeigte Logo, Titel und Funkeln des Umschlags gespiegelt auf der Innenseite:
+     Bei animierten Kindern wirkt backface-visibility dort nicht. Deshalb wird die Vorderseite ausgeblendet,
+     sobald sie sich beim Aufklappen wegdreht (nach 0,66 s, bei etwa 84 Grad), und beim Zuklappen im selben Moment wieder gezeigt. */
+  .front{transition:visibility 0s .66s}
+  body.open .front{visibility:hidden}
   </style>
   <div class="card" id="card">
     <section class="inside" id="greet">
