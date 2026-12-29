@@ -663,6 +663,38 @@ export async function POST(req: Request): Promise<Response> {
       return ok({ message: `Umbenannt: „${p.name}“ heißt jetzt „${neu}“. Das ist auch der neue Anmeldename – bitte der Familie Bescheid geben (Login per E-Mail geht weiterhin).` });
     }
 
+    if (action === "changeEmail") {
+      // Familie hat eine neue E-Mail-Adresse: Kleana trägt sie hier um. Ab
+      // dann gehen alle Benachrichtigungen an die neue Adresse; Name und
+      // Passwort bleiben, der Login per E-Mail läuft über die neue Adresse.
+      const sid = String(body.studentId || "");
+      const neu = String(body.email || "").trim().toLowerCase().slice(0, 160);
+      if (!sid) return bad("Kein Schüler angegeben.");
+      if (!/^[^\s|@]+@[^\s|@]+\.[^\s|@]+$/.test(neu)) return bad("Bitte eine gültige E-Mail-Adresse angeben.");
+      const p = await getProfile(sid);
+      if (!p || p.role === "admin") return bad("Nicht erlaubt.");
+      const alt = (p.email || "").trim().toLowerCase();
+      if (neu === alt) return ok({ message: "Die E-Mail-Adresse ist unverändert." });
+      // Login-Adresse nur mitziehen, wenn sie die echte (alte) Adresse ist.
+      // Geschwister-Konten laufen über eine Ersatz-Adresse – die bleibt.
+      const { data: u } = await service().auth.admin.getUserById(sid);
+      const authMail = (u?.user?.email || "").toLowerCase();
+      if (authMail && authMail === alt) {
+        const r1 = await service().auth.admin.updateUserById(sid, { email: neu, email_confirm: true });
+        if (r1.error) {
+          if (!/already|registered|exists|taken/i.test(r1.error.message)) return bad("E-Mail konnte nicht geändert werden: " + r1.error.message, 500);
+          // Neue Adresse gehört schon zu einem anderen Konto (Geschwister):
+          // wie beim Anlegen auf eine Ersatz-Adresse ausweichen.
+          const ersatz = `kind-${crypto.randomUUID().slice(0, 12)}@login.lernemitanna.de`;
+          const r2 = await service().auth.admin.updateUserById(sid, { email: ersatz, email_confirm: true, user_metadata: { ...(u?.user?.user_metadata || {}), familien_email: neu } });
+          if (r2.error) return bad("E-Mail konnte nicht geändert werden: " + r2.error.message, 500);
+        }
+      }
+      const { error } = await service().from("profiles").update({ email: neu }).eq("user_id", sid);
+      if (error) return bad("E-Mail konnte nicht gespeichert werden: " + error.message, 500);
+      return ok({ message: `E-Mail von ${p.name} geändert: ${neu}${alt ? ` (vorher ${alt})` : ""}. Alle Benachrichtigungen gehen ab sofort dorthin. Name und Passwort bleiben gleich.` });
+    }
+
     if (action === "adminBook") {
       // Kleana trägt selbst einen Termin für einen Schüler ein – Start im
       // 5-Minuten-Raster (z. B. 8:05), sofort bestätigt (keine Anfrage).
